@@ -1,6 +1,7 @@
 """API isolation and failure tests use a deterministic engine; no paid API or model needed."""
 import io
 import json
+import threading
 import pytest
 from docx import Document
 from pypdf import PdfWriter
@@ -117,8 +118,9 @@ def test_csrf_origin_and_headers(environment):
     assert client.post('/api/logout', content=iter([b'']), headers={'Transfer-Encoding':'chunked'}).status_code == 200
     assert client.post('/api/logout', content=iter([b'x' * 65537]), headers={'Transfer-Encoding':'chunked'}).status_code == 413
 
-def test_busy_model_and_blank_questions(environment):
+def test_busy_model_and_blank_questions(environment, monkeypatch):
     client, _ = environment
+    monkeypatch.setattr(config, 'MODEL_WAIT_SECONDS', 0.1)
     register(client)
     upload(client)
     with rag.model_lock:
@@ -181,3 +183,66 @@ def test_real_chroma_filters_and_persists(tmp_path, monkeypatch):
     engine.delete('alice', 'doc_a')
     assert engine.store('alice')._collection.count() == 0
     assert engine.store('bob')._collection.count() == 1
+
+def test_question_waits_for_its_turn(environment):
+    client, _ = environment
+    register(client)
+    upload(client)
+    rag.model_lock.acquire()
+    threading.Timer(0.3, rag.model_lock.release).start()
+    assert client.post('/api/ask', json={'question': 'Closing time?'}).status_code == 200
+    assert not rag.model_lock.locked()
+
+@pytest.mark.parametrize('header', ['x-forwarded-for', 'cf-connecting-ip'])
+def test_tunnel_visitors_have_separate_limits(monkeypatch, header):
+    from starlette.requests import Request
+    from app.security import client_key
+    def key(*values, peer='127.0.0.1', name=header):
+        return client_key(Request({'type': 'http', 'client': (peer, 1), 'headers': [(name.encode(), v.encode()) for v in values]}))
+    monkeypatch.setattr(config, 'CLIENT_IP_HEADER', header)
+    assert key('203.0.113.1') != key('203.0.113.2')
+    # A visitor cannot choose their own key by sending the header first, or by using another tunnel's header.
+    assert key('6.6.6.6, 203.0.113.1') == key('6.6.6.6', '203.0.113.1') == '203.0.113.1'
+    assert key('6.6.6.6', name='x-other-ip') == key() == '127.0.0.1'
+    assert key('6.6.6.6', peer='198.51.100.9') == '198.51.100.9'
+    monkeypatch.setattr(config, 'CLIENT_IP_HEADER', '')
+    assert key('6.6.6.6') == '127.0.0.1'
+
+def test_a_class_on_one_network_can_register(environment):
+    client, _ = environment
+    for number in range(30):
+        register(client, f'student_{number}')
+
+@pytest.mark.parametrize('answer,expected', [
+    ('Open [1].', 'Open [1].'), ('Open [1, 2].', 'Open [1][2].'), ('Open [1 and 2].', 'Open [1][2].'),
+    ('Open [1, 9].', 'Open [1].'), ('Open [9].', 'Open .'), ('Open [see 1].', 'Open [see 1].')])
+def test_grouped_citations(answer, expected):
+    assert rag.clean_citations(answer, {1, 2}) == expected
+
+def test_nomic_task_prefixes():
+    sent = []
+    class Client:
+        def embed(self, model, texts, **kwargs):
+            sent.extend(texts)
+            return {'embeddings': [[0.0] for _ in texts]}
+    embeddings = rag.NomicEmbeddings(model='nomic-embed-text')
+    embeddings._client = Client()
+    embeddings.embed_documents(['a', 'b'])
+    embeddings.embed_query('c')
+    assert sent == ['search_document: a', 'search_document: b', 'search_query: c']
+
+def test_documents_from_older_index_need_reupload(environment):
+    client, _ = environment
+    register(client)
+    upload(client)
+    def restart():
+        with TestClient(main.app):
+            return client.get('/api/documents').json()[0]
+    assert restart()['status'] == 'ready'
+    with db.connection() as connection:
+        connection.execute("DELETE FROM settings WHERE key='embedding_format'")
+    old = restart()
+    assert old['status'] == 'failed' and 'upload again' in old['error']
+    assert client.delete('/api/documents/' + old['id']).status_code == 200
+    assert upload(client).status_code == 201
+    assert restart()['status'] == 'ready'

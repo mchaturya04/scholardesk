@@ -3,6 +3,7 @@ import json
 import logging
 import re
 import sqlite3
+import threading
 import uuid
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
@@ -27,6 +28,11 @@ async def lifespan(app):
         if previous and previous['value'] != config.EMBED_MODEL:
             raise RuntimeError('EMBED_MODEL differs from the stored index. Restore the previous value or use a new DATA_DIR.')
         db.execute("INSERT OR IGNORE INTO settings VALUES('embedding_model',?)", (config.EMBED_MODEL,))
+        # Vectors made with and without task prefixes are not comparable, so older documents need re-uploading.
+        stored = db.execute("SELECT value FROM settings WHERE key='embedding_format'").fetchone()
+        if (stored['value'] if stored else 'plain') != rag.EMBEDDING_FORMAT:
+            db.execute("UPDATE documents SET status='failed',error='Search was upgraded. Delete and upload again.' WHERE status='ready'")
+        db.execute("INSERT OR REPLACE INTO settings VALUES('embedding_format',?)", (rag.EMBEDDING_FORMAT,))
     if engine is None:
         engine = rag.Engine()
     yield
@@ -95,10 +101,20 @@ class Question(BaseModel):
     chat_id: str | None = None
     document_ids: list[str] = Field(default_factory=list, max_length=config.MAX_DOCS)
 
+# Each waiting request holds a server thread, so the queue is bounded to keep the rest of the app responsive.
+model_queue = threading.BoundedSemaphore(config.MAX_WAITING)
+
 @contextmanager
 def model_job():
-    if not rag.model_lock.acquire(blocking=False):
-        raise HTTPException(503, 'The local AI is helping another user. Please try again shortly.', headers={'Retry-After': '10'})
+    busy = HTTPException(503, 'The local AI is helping other users. Please try again shortly.', headers={'Retry-After': '10'})
+    if not model_queue.acquire(blocking=False):
+        raise busy
+    try:
+        acquired = rag.model_lock.acquire(timeout=config.MODEL_WAIT_SECONDS)
+    finally:
+        model_queue.release()
+    if not acquired:
+        raise busy
     try:
         yield
     finally:
@@ -110,7 +126,8 @@ def health():
 
 @app.post('/api/register', status_code=201)
 def register(body: Credentials, request: Request, response: Response):
-    limit('register:' + client_key(request), 5, 3600)
+    # Classmates on one campus network share an address, so per-address limits must fit a whole class.
+    limit('register:' + client_key(request), 60, 3600)
     if not config.REGISTRATION_OPEN:
         raise HTTPException(403, 'New account registration is closed for this demo.')
     username = body.username.lower()
@@ -130,7 +147,7 @@ def register(body: Credentials, request: Request, response: Response):
 
 @app.post('/api/login')
 def login(body: Credentials, request: Request, response: Response):
-    limit('login:' + client_key(request), 12, 300)
+    limit('login:' + client_key(request), 60, 300)
     limit('login-user:' + body.username.lower(), 20, 300)
     with connection() as db:
         user = db.execute('SELECT * FROM users WHERE username=?', (body.username.lower(),)).fetchone()

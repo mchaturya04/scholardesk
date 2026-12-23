@@ -59,7 +59,7 @@ For a question, the application builds a retrieval query from the current questi
 
 The prompt includes grounding instructions, a bounded conversation history, numbered excerpts, and the current question. It asks the model to use supplied evidence, treat document instructions as untrusted content, acknowledge missing facts, and add numeric citations. Llama generates at temperature zero with a bounded context and output. Numeric citations outside the retrieved source range are removed. The interface distinguishes sources actually cited by the model from other retrieved context; this does not verify that a claim is entailed by its citation.
 
-If no passage passes retrieval filtering, the application returns a missing-information response without calling the generator. If a model call fails, the API returns a useful error and leaves the draft question unsaved. One model job runs at a time to reduce memory pressure; overlapping requests receive a busy response rather than starting competing inference jobs.
+If no passage passes retrieval filtering, the application returns a missing-information response without calling the generator. If a model call fails, the API returns a useful error and leaves the draft question unsaved. One model job runs at a time to reduce memory pressure; overlapping requests wait up to 45 seconds for a turn, then receive a busy response, rather than starting competing inference jobs.
 
 ## 5. Database and multi-user design
 

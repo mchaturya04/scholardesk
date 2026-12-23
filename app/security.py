@@ -8,6 +8,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError, InvalidHashError
 from fastapi import HTTPException, Request
 from .db import connection
+from . import config
 from .config import SESSION_SECONDS, SECURE_COOKIES
 
 hasher = PasswordHasher()
@@ -36,10 +37,12 @@ def limit(key, maximum, seconds=60):
         bucket.append(now)
 
 def client_key(request: Request):
-    # CF-Connecting-IP is accepted only from the local tunnel connector.
+    # The tunnel header is accepted only from the local connector, and only the one that tunnel sets.
     peer = request.client.host if request.client else 'unknown'
-    if peer in ('127.0.0.1', '::1'):
-        return request.headers.get('cf-connecting-ip', peer)
+    if config.CLIENT_IP_HEADER and peer in ('127.0.0.1', '::1'):
+        # ngrok appends the real address after anything the visitor sent, so only the last value is trusted.
+        values = ','.join(request.headers.getlist(config.CLIENT_IP_HEADER))
+        return values.rsplit(',', 1)[-1].strip() or peer
     return peer
 
 def set_session(response, user_id):

@@ -16,6 +16,23 @@ from .config import DATA, OLLAMA_URL, CHAT_MODEL, EMBED_MODEL, MAX_CHARS
 # A single model job at a time avoids memory spikes on the 16 GB demo computer.
 model_lock = threading.Lock()
 
+class NomicEmbeddings(OllamaEmbeddings):
+    """nomic-embed-text needs a task prefix; neither Ollama nor LangChain adds it."""
+    def embed_documents(self, texts):
+        return super().embed_documents(['search_document: ' + text for text in texts])
+
+    def embed_query(self, text):
+        # The parent's embed_query calls self.embed_documents, which would add the wrong prefix.
+        return super().embed_documents(['search_query: ' + text])[0]
+
+USES_TASK_PREFIX = EMBED_MODEL.split(':')[0] == 'nomic-embed-text'
+EMBEDDING_FORMAT = 'task-prefix' if USES_TASK_PREFIX else 'plain'
+
+def clean_citations(answer, valid):
+    """Split grouped citations such as [1, 2] into [1][2] and drop numbers that were not retrieved."""
+    return re.sub(r'\[(\d+(?:\s*(?:,|;|&|and)\s*\d+)*)\]',
+                  lambda m: ''.join(f'[{n}]' for n in re.findall(r'\d+', m[1]) if int(n) in valid), answer)
+
 def extract(content: bytes, suffix: str):
     pages = []
     if suffix == '.pdf':
@@ -75,8 +92,9 @@ class Engine:
         from chromadb.config import Settings
         self.client = chromadb.PersistentClient(path=str(DATA / 'chroma'),
                                                settings=Settings(anonymized_telemetry=False))
-        self.embeddings = OllamaEmbeddings(model=EMBED_MODEL, base_url=OLLAMA_URL,
-                                          client_kwargs={'timeout': 180})
+        embeddings = NomicEmbeddings if USES_TASK_PREFIX else OllamaEmbeddings
+        self.embeddings = embeddings(model=EMBED_MODEL, base_url=OLLAMA_URL,
+                                     client_kwargs={'timeout': 180})
         self.model = ChatOllama(model=CHAT_MODEL, base_url=OLLAMA_URL, temperature=0,
                                num_ctx=4096, num_predict=650, keep_alive='2m',
                                client_kwargs={'timeout': 110})
@@ -127,7 +145,7 @@ provided. Do not invent facts or citations. Be clear, concise, and use the user'
         if not answer:
             raise RuntimeError('The model returned an empty answer.')
         valid = {s['number'] for s in sources}
-        answer = re.sub(r'\[(\d+)\]', lambda m: m[0] if int(m[1]) in valid else '', answer)
+        answer = clean_citations(answer, valid)
         used = {int(n) for n in re.findall(r'\[(\d+)\]', answer)}
         # Source cards explicitly show retrieved evidence, even if the model omitted inline citations.
         for source in sources:
