@@ -1,0 +1,33 @@
+erDiagram
+    USERS ||--o{ SESSIONS : authenticates
+    USERS ||--o{ DOCUMENTS : owns
+    USERS ||--o{ CHATS : owns
+    CHATS ||--o{ MESSAGES : contains
+    USERS {
+        string id PK
+        string username UK
+        string password_hash
+    }
+    SESSIONS {
+        string token_hash PK
+        string user_id FK
+        float expires
+    }
+    DOCUMENTS {
+        string id PK
+        string user_id FK
+        string digest
+        string status
+    }
+    CHATS {
+        string id PK
+        string user_id FK
+        string title
+    }
+    MESSAGES {
+        int id PK
+        string chat_id FK
+        string role
+        string content
+        string sources_json
+    }

@@ -1,0 +1,14 @@
+flowchart TD
+    A[Classmate browser] -->|HTTPS| B[ngrok tunnel or Cloudflare connector]
+    B -->|Local HTTP| C[FastAPI on 127.0.0.1:8000]
+    C --> D[Authentication and owner checks]
+    D --> E[Document extraction and LangChain splitting]
+    E --> F[Ollama embedding model]
+    F --> G[Persistent Chroma collection per user]
+    D --> H[Question and document selection]
+    H --> G
+    G --> I[Numbered retrieved passages]
+    I --> J[Local Llama model through LangChain]
+    J --> K[Answer and source cards]
+    C <--> L[SQLite users sessions metadata chats]
+    K --> A
