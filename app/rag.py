@@ -13,7 +13,7 @@ from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama, OllamaEmbeddings
-from .config import (BROAD_PASSAGES, CHAT_MODEL, DATA, EMBED_MODEL, FOCUSED_PASSAGES, KEEP_ALIVE, OLLAMA_URL)
+from .config import (BROAD_PASSAGES, CHAT_MODEL, DATA, EMBED_MODEL, FOCUSED_PASSAGES, KEEP_ALIVE, MAX_WAITING, OLLAMA_URL)
 from .embeddings import TaskEmbeddings
 from .extraction import chunks_for, extract  # noqa: F401  (part of this module's public API)
 from .grounding import annotate, is_repeating, tidy_answer
@@ -24,7 +24,7 @@ from .sums import settle
 from .verifier import Verifier
 
 logger = logging.getLogger('scholardesk')
-model_line = ModelLine()
+model_line = ModelLine(MAX_WAITING)
 model_lock = model_line.lock
 
 POOL = 24

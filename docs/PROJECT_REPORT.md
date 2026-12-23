@@ -134,7 +134,7 @@ Every document and chat access checks ownership on the server. An attacker canno
 
 These measures protect a bounded classroom demo. They are not substitutes for a full security audit, identity verification, account recovery, operating-system protection, or end-to-end encryption. The host administrator can read stored data.
 
-One model job runs at a time, because two would not fit in the memory of a typical laptop. Other requests wait in a fair line and see their place. If a user presses Stop or closes the page, the model is freed for the next person.
+One model job runs at a time, because two would not fit in the memory of a typical laptop. Other requests wait in a fair line and see their place. At most 16 can wait, because each one holds a server thread. If a user presses Stop or closes the page, the model is freed for the next person.
 
 ## 6. Evaluation and observed results
 
@@ -155,6 +155,8 @@ Each version was tested three times, because the same question can get a differe
 
 The first version was already reliable for simple questions. The gain comes from questions that need several files: summaries rose from 2 of 4 to 3 of 4, and questions across documents from 4 of 6 to 5 of 6. A gain of about two questions is small. The clearer improvements are that every answer now cites a source and that the first words appear in half the time.
 
+The team's first fixes, made between the two versions, were also measured. With only those fixes, the app answered 34 of 40 correctly, or 35 counting one correct refusal that the scoring rules missed. It found 90% of the needed passages.
+
 ### 6.2 The sentence check
 
 The check read 42 statements, half of them with a planted mistake. It caught 19 of 21 mistakes and wrongly doubted 3 of 21 true statements.
@@ -163,7 +165,7 @@ The two misses were a dropped "not" and a changed last word. A rehearsal of the 
 
 ### 6.3 Software tests
 
-173 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They cover accounts and privacy, uploads and deletion, search, the sentence check, sums, the page view, the waiting line, streaming, and the comparison and study tools. They use stand-in models, so they check the software and not the quality of Llama. The nine tests of the first version are unchanged and still pass.
+182 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They cover accounts and privacy, uploads and deletion, search, the sentence check, sums, the page view, the waiting line, streaming, and the comparison and study tools. They use stand-in models, so they check the software and not the quality of Llama. They include the tests written by the team for the first version and its first fixes.
 
 The interface was also checked in Microsoft Edge with the real models, at widths from 320 to 1920 pixels, with the keyboard alone, and with an automated accessibility scan. Firefox and Safari were not tested.
 

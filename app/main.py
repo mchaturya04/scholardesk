@@ -117,12 +117,12 @@ class Quote(BaseModel):
     quote: str = Field(default='', max_length=2000)
 
 @contextmanager
-def model_job(seconds=0):
+def model_job():
     try:
-        with rag.model_line.turn(seconds):
+        with rag.model_line.turn(config.MODEL_WAIT_SECONDS):
             yield
     except ModelBusy:
-        raise HTTPException(503, 'The local AI is helping another user. Please try again shortly.', headers={'Retry-After': '10'}) from None
+        raise HTTPException(503, 'The local AI is helping other users. Please try again shortly.', headers={'Retry-After': '10'}) from None
 
 @app.get('/api/health')
 def health():
@@ -191,18 +191,18 @@ def upload(file: UploadFile = File(...), user=Depends(current_user)):
     content = file.file.read(config.MAX_UPLOAD + 1)
     if not content or len(content) > config.MAX_UPLOAD:
         raise HTTPException(413, 'Upload a nonempty file no larger than 10 MB.')
-    with model_job(config.UPLOAD_QUEUE_SECONDS):
+    with model_job():
         return library.add(engine, user['id'], name, content)
 
 @app.post('/api/samples', status_code=201)
 def add_samples(user=Depends(current_user)):
     limit('samples:' + user['id'], 6, 3600)
-    with model_job(config.UPLOAD_QUEUE_SECONDS):
+    with model_job():
         return {'added': library.add_starters(engine, user['id'])}
 
 @app.delete('/api/documents/{document_id}')
 def delete_document(document_id: str, user=Depends(current_user)):
-    with model_job(config.UPLOAD_QUEUE_SECONDS):
+    with model_job():
         library.remove(engine, user['id'], document_id)
     return {'ok': True, 'message': 'Document removed. Past generated chat answers remain until you delete those chats.'}
 

@@ -335,7 +335,7 @@ def _written_out(match: re.Match, valid: set[int]) -> str:
 def tidy_answer(answer: str, valid: set[int]) -> str:
     """Give model output one citation style and one bullet style, and drop citations to sources that do not exist."""
     text = re.sub(r'\[(?:source|excerpt|passage|document)?\s*#?(\d+)\]', r'[\1]', answer.strip(), flags=re.IGNORECASE)
-    text = re.sub(r'\[(\d+(?:\s*(?:,|;|and)\s*\d+)+)\]',
+    text = re.sub(r'\[(\d+(?:\s*(?:,|;|&|and)\s*\d+)+)\]',
                   lambda m: ''.join(f'[{n}]' for n in re.findall(r'\d+', m[1])), text)
     text = re.sub(r'\[(\d+)\s*[-–]\s*(\d+)\]', lambda m: _written_out(m, valid), text)
     text = re.sub(r'\s*\[(\d+)\]', lambda m: m[0] if int(m[1]) in valid else '', text)

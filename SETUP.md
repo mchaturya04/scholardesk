@@ -82,7 +82,7 @@ The stop command verifies recorded processes belong to this application before e
 
 ## 7. Configuration and data
 
-Copy `config.example.ps1` to `config.ps1` to override model names or registration. Scripts load that file automatically. To close account creation after your classmates have registered, set `$env:REGISTRATION_OPEN = 'false'` in `config.ps1`, then restart the app. Existing accounts can still sign in. `REGISTER_PER_HOUR` (default 40) and `LOGIN_PER_5_MINUTES` (default 60) limit each network address. A class on one Wi-Fi network often shares an address, so the defaults leave room for about thirty people.
+Copy `config.example.ps1` to `config.ps1` to override model names or registration. Scripts load that file automatically. To close account creation after your classmates have registered, set `$env:REGISTRATION_OPEN = 'false'` in `config.ps1`, then restart the app. Existing accounts can still sign in. `REGISTER_PER_HOUR` (default 60) and `LOGIN_PER_5_MINUTES` (default 60) limit each network address. A class on one Wi-Fi network often shares an address, so the defaults leave room for about thirty people.
 
 The standard models are `llama3.2:3b` and `nomic-embed-text`. You can choose `llama3:8b` for an original Llama 3 model if your course specifically requires it: download it with `ollama pull llama3:8b`, set `CHAT_MODEL` accordingly, and restart. It uses more resources. Never change `EMBED_MODEL` after indexing without using a new empty `DATA_DIR`; embeddings from different models are not interchangeable.
 
@@ -98,7 +98,7 @@ Deleting a document removes its index and saved source excerpts. Past generated 
 | Ollama not reachable | Open the Ollama desktop application, or run `ollama serve` in a separate terminal. |
 | Model missing | Run `ollama pull llama3.2:3b` and `ollama pull nomic-embed-text`. |
 | Port 8000 already in use | Stop the existing local or online launcher; do not run both simultaneously. |
-| Waiting in line | One model job runs at a time. The page shows your place and starts by itself. After two minutes it asks you to try again. |
+| Waiting in line | One model job runs at a time. The page shows your place and starts by itself. A question waits up to two minutes and an upload up to 45 seconds. At most 16 requests can wait. After that, the app asks you to try again. |
 | A PDF citation shows text, not the page | The PDF was uploaded with the first version, which did not keep the file. Delete it and upload it again. |
 | The sentence check misses clear mistakes | Update Ollama to 0.12.11 or newer, then restart the app. With an older version the check can only compare wording. |
 | First answer is slow | Ollama may need to load the model. Keep prompts short and avoid other memory-heavy apps. |

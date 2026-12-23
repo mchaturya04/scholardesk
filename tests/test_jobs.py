@@ -51,3 +51,14 @@ def test_leaving_the_line_frees_the_place():
         assert next(waiting) == 1
         waiting.close()
         assert next(line.wait(10, poll=0.01)) == 1
+
+
+def test_a_full_line_refuses_newcomers_at_once_so_the_server_keeps_free_threads():
+    line = ModelLine(capacity=2)
+    with line.turn():
+        waiting = [line.wait(10, poll=0.01) for _ in range(2)]
+        assert [next(visitor) for visitor in waiting] == [1, 2]
+        with pytest.raises(ModelBusy):
+            next(line.wait(10, poll=0.01))
+        waiting.pop().close()
+        assert next(line.wait(10, poll=0.01)) == 2

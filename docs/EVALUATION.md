@@ -34,7 +34,7 @@ This takes several minutes. Use `search` or `errors` instead of `answers` for th
 - **Seven kinds:** exact names, single facts, reworded, follow-up, across documents, summaries, and questions whose answer is not in the files.
 - **Scoring.** Plain text rules, with no AI. An answer is correct if it holds every expected fact. For a missing fact, it is correct if the app says so. A right answer in unexpected words counts as wrong.
 - **Three runs.** The same question can get a different answer after the model is loaded again. On this computer, Ollama splits the model between the graphics card and the processor, and a different split changes tiny rounding details in the calculation. Each version was therefore tested with three splits: Ollama's own choice, everything on the graphics card, and about half. The tables show the middle run. Speed comes from Ollama's own choice.
-- **First version.** `evals/original.py` keeps the first version's search and prompt. Both versions use the same models and files.
+- **First version.** `evals/original.py` keeps the first version's search and prompt, from before the fixes in `docs/CHANGES.md`. Both versions use the same models and files.
 
 ### Correct answers by kind
 
@@ -49,6 +49,16 @@ This takes several minutes. Use `search` or `errors` instead of `answers` for th
 | Answer not in the files | 6 | 100% | 100% |
 
 The first version was already good at simple questions. The gain is in questions that need several files.
+
+### After the first fixes
+
+The fixes in `docs/CHANGES.md` came between the two versions, and one of them changes the search. The app with only those fixes was measured in the same way, three times:
+
+- **Correct answers:** 34 of 40 in every run. One of the six wrong answers was a correct refusal in words that the scoring rules did not recognise, so 35 is fairer.
+- **Needed passages found:** 90%.
+- **Answers that cite a source:** 71%.
+
+These numbers are not on the Quality page.
 
 ### The wrong answers
 
@@ -87,7 +97,7 @@ The table above and the Quality page show the result **before** these fixes. The
 node --test "tests/js/*.test.js"
 ```
 
-173 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They need no model, so they give the same result every time.
+182 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They need no model, so they give the same result every time.
 
 | Area | What is tested |
 |---|---|
@@ -97,12 +107,12 @@ node --test "tests/js/*.test.js"
 | Sentence check | Wrong numbers and names, dropped "not", mixed-up facts, wrong file, repaired citations |
 | Sums | Differences, totals, and which amount is larger |
 | Page view | Finding a quote on a PDF page, missing pages, size limits |
-| Waiting line | Order, time limit, and freeing the model after Stop or a closed page |
+| Waiting line | Order, time limit, a full line, and freeing the model after Stop or a closed page |
 | Answers from start to finish | Real search and storage with stand-in models |
 | Compare and Study | Missing facts, unsupported cards, wrong options |
 | Browser code | Answer formatting without running any HTML from a file |
 
-The nine tests from the first version are unchanged and still pass.
+They include the team's earlier tests. The nine from the first version still pass, and one of them now uses a shorter wait. Of the tests added with `docs/CHANGES.md`, one was replaced, because documents no longer need to be uploaded again.
 
 ## Checks in a real browser
 

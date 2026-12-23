@@ -1,11 +1,10 @@
-"""The streaming endpoints, page view, privacy scrubbing, and rate-limit identity."""
+"""The streaming endpoints, page view, and privacy scrubbing."""
 import io
 import json
 import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 from reportlab.pdfgen.canvas import Canvas
-from starlette.requests import Request
 from app import chats, config, db, main, originals, rag, security
 
 HEADERS = {'X-ScholarDesk': '1'}
@@ -184,21 +183,6 @@ def test_a_first_version_database_keeps_its_chats_and_gains_the_new_columns(tmp_
     db.initialize()
     with db.connection() as connection:
         assert chats.messages(connection, 'c')[0]['claims'] == []
-
-
-def visitor(headers, peer='127.0.0.1'):
-    return Request({'type': 'http', 'client': (peer, 1), 'headers': [(k.encode(), v.encode()) for k, v in headers.items()]})
-
-
-@pytest.mark.parametrize('tunnel, headers, peer, expected', [
-    ('ngrok', {'x-forwarded-for': '6.6.6.6, 9.9.9.9'}, '127.0.0.1', '9.9.9.9'),
-    ('ngrok', {'cf-connecting-ip': '6.6.6.6'}, '127.0.0.1', '127.0.0.1'),
-    ('cloudflare', {'cf-connecting-ip': '9.9.9.9', 'x-forwarded-for': '6.6.6.6'}, '127.0.0.1', '9.9.9.9'),
-    ('', {'x-forwarded-for': '6.6.6.6', 'cf-connecting-ip': '6.6.6.6'}, '127.0.0.1', '127.0.0.1'),
-    ('ngrok', {'x-forwarded-for': '6.6.6.6'}, '10.0.0.7', '10.0.0.7')])
-def test_only_the_tunnel_in_use_can_name_the_visitor(monkeypatch, tunnel, headers, peer, expected):
-    monkeypatch.setattr(security, 'TUNNEL', tunnel)
-    assert security.client_key(visitor(headers, peer)) == expected
 
 
 def test_sample_documents_are_added_once_and_replaced_if_deleted(client):

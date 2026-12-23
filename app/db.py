@@ -55,4 +55,6 @@ def initialize():
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         ''')
         _add_missing_columns(db)
+        # An earlier version asked for these to be uploaded again. Their passages are still stored, and are rebuilt when used.
+        db.execute("UPDATE documents SET status='ready',error=NULL WHERE status='failed' AND error='Search was upgraded. Delete and upload again.'")
         db.execute("UPDATE documents SET status='failed',error='Indexing was interrupted. Delete and upload again.' WHERE status='indexing'")
