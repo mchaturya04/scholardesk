@@ -154,7 +154,7 @@ async function checkStatus() {
   try {
     const status = await api('/status');
     $('model-banner').classList.toggle('warning', !status.ready || status.busy);
-    $('model-banner').textContent = !status.ready ? status.message + (status.missing.length ? ' Ask the host to finish setup.' : '') : status.busy ? 'The host AI is helping another user. Please wait a moment before sending.' : '● Local AI is ready · Your questions search only your private library';
+    $('model-banner').textContent = !status.ready ? status.message + (status.missing.length ? ' Ask the host to finish setup.' : '') : status.busy ? 'The host AI is helping another user. Your question will wait its turn.' : '● Local AI is ready · Your questions search only your private library';
   } catch (error) { $('model-banner').textContent = error.message; $('model-banner').classList.add('warning'); }
 }
 $('login-tab').addEventListener('click', () => authMode('login'));

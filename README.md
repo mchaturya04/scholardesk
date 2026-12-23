@@ -62,11 +62,11 @@ Runtime folders `.venv/`, `data/`, `runtime/`, and downloaded connector executab
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-The nine automated tests include API ownership checks with a deterministic engine and an actual persistent Chroma test with deterministic embeddings. Separately, live Ollama integration checks passed for TXT, DOCX, PDF, source pages, a supported answer, and an unsupported question. See `docs/EVALUATION.md` for measured results and limitations. These small checks do not establish general answer accuracy.
+The automated tests include API ownership checks with a deterministic engine and an actual persistent Chroma test with deterministic embeddings. Separately, live Ollama integration checks passed for TXT, DOCX, PDF, source pages, a supported answer, and an unsupported question. See `docs/EVALUATION.md` for measured results and limitations. These small checks do not establish general answer accuracy.
 
 ## Constraints
 
-Word means modern `.docx`; legacy `.doc`, OCR, handwritten pages, image interpretation, and encrypted PDFs are not supported. PDF citations include page numbers; Word/text citations identify passages because their page numbers are not stable. Accounts do not have email recovery. One model job runs at a time; other users receive a clear busy response and can retry. Document contents are untrusted reference material. Prompt instructions reduce injection risk but cannot guarantee the model will always comply.
+Word means modern `.docx`; legacy `.doc`, OCR, handwritten pages, image interpretation, and encrypted PDFs are not supported. PDF citations include page numbers; Word/text citations identify passages because their page numbers are not stable. Accounts do not have email recovery. One model job runs at a time; other users wait up to 45 seconds for a turn, then receive a clear busy response and can retry. Document contents are untrusted reference material. Prompt instructions reduce injection risk but cannot guarantee the model will always comply.
 
 Cloudflare Quick Tunnels are intended for testing and development, have no uptime guarantee, and change hostname when restarted. The verified ngrok route uses the account's assigned free development domain and is subject to free-plan quotas. Use the app with sample or non-sensitive documents: the tunnel provider transports the public web traffic, and the host administrator can read local stored data. It is account-isolated, not end-to-end encrypted.
 

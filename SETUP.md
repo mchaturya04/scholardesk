@@ -94,7 +94,8 @@ Deleting a document removes its index and saved source excerpts. Past generated 
 | Ollama not reachable | Open the Ollama desktop application, or run `ollama serve` in a separate terminal. |
 | Model missing | Run `ollama pull llama3.2:3b` and `ollama pull nomic-embed-text`. |
 | Port 8000 already in use | Stop the existing local or online launcher; do not run both simultaneously. |
-| AI busy | Another user is uploading or asking. Wait and retry; one model job runs at a time. |
+| AI busy | One model job runs at a time. Requests wait up to 45 seconds for a turn; if you still see this, retry. |
+| Search was upgraded | The document was indexed by an older version. Delete the entry and upload the file again. |
 | First answer is slow | Ollama may need to load the model. Keep prompts short and avoid other memory-heavy apps. |
 | No readable text in PDF | The PDF may be scanned. Apply OCR with a separate tool before uploading. |
 | Word file rejected | Use `.docx`, not legacy `.doc`; remove password protection and reduce file size. |
