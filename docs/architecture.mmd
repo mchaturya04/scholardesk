@@ -1,14 +1,22 @@
 flowchart TD
-    A[Classmate browser] -->|HTTPS| B[ngrok tunnel or Cloudflare connector]
+    A[Browser] -->|HTTPS| B[ngrok tunnel or Cloudflare connector]
     B -->|Local HTTP| C[FastAPI on 127.0.0.1:8000]
-    C --> D[Authentication and owner checks]
-    D --> E[Document extraction and LangChain splitting]
-    E --> F[Ollama embedding model]
-    F --> G[Persistent Chroma collection per user]
-    D --> H[Question and document selection]
-    H --> G
-    G --> I[Numbered retrieved passages]
-    I --> J[Local Llama model through LangChain]
-    J --> K[Answer and source cards]
-    C <--> L[SQLite users sessions metadata chats]
-    K --> A
+    C --> D[Sign-in and owner checks]
+    D --> U[Upload: extract text, split with LangChain]
+    U --> F[Ollama embedding model]
+    F --> G[(Chroma collection per user)]
+    U --> O[(Original PDFs, for showing pages)]
+    D --> P[Plan the question: broad, named files, follow-up]
+    P --> V[Search by meaning in Chroma]
+    P --> K[Search by keyword, BM25]
+    G --> V
+    G --> K
+    V --> R[Merge both rankings and cover the right documents]
+    K --> R
+    R --> Q[Waiting line: one model job at a time]
+    Q --> J[Llama writes the answer, streamed word by word]
+    J --> T[Check every sentence: numbers, wording, then Llama as judge]
+    T --> E[Answer with marked sentences and exact source lines]
+    O --> E
+    C <--> L[(SQLite: users, sessions, documents, chats)]
+    E --> A

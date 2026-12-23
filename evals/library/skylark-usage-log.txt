@@ -1,0 +1,182 @@
+SKYLARK MOBILE: USAGE DETAIL (FICTIONAL)
+Invented data for testing ScholarDesk.
+
+March usage for line 1, number 555-0101
+Fees and taxes on line 1 for March: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for March.
+March 11, 3:25 AM, call to Eastfield, 35 minutes, 0.00 credits
+March 4, 6:37 AM, call to Orchard Park, 14 minutes, 0.00 credits
+March 2, 2:27 PM, call to Eastfield, 16 minutes, 0.00 credits
+March 3, 9:27 AM, call to Orchard Park, 8 minutes, 0.00 credits
+March 8, 11:40 AM, call to Orchard Park, 38 minutes, 0.00 credits
+March 13, 1:14 AM, call to Orchard Park, 9 minutes, 0.00 credits
+March 10, 7:09 AM, call to Orchard Park, 20 minutes, 0.00 credits
+
+March usage for line 2, number 555-0102
+Fees and taxes on line 2 for March: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for March.
+March 18, 11:11 AM, call to Orchard Park, 37 minutes, 0.00 credits
+March 21, 4:23 AM, call to Orchard Park, 46 minutes, 0.00 credits
+March 3, 10:03 AM, call to Stonebridge, 44 minutes, 0.00 credits
+March 18, 7:49 PM, call to Stonebridge, 38 minutes, 0.00 credits
+March 15, 6:19 AM, call to Marlow Bay, 45 minutes, 0.00 credits
+March 25, 4:05 PM, call to Orchard Park, 32 minutes, 0.00 credits
+March 11, 12:28 PM, call to Orchard Park, 5 minutes, 0.00 credits
+
+March usage for line 3, number 555-0103
+Fees and taxes on line 3 for March: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for March.
+March 4, 9:26 AM, call to Hillcrest, 10 minutes, 0.00 credits
+March 16, 7:02 AM, call to Orchard Park, 37 minutes, 0.00 credits
+March 26, 6:21 PM, call to Orchard Park, 32 minutes, 0.00 credits
+March 19, 8:04 AM, call to Hillcrest, 31 minutes, 0.00 credits
+March 23, 11:04 AM, call to Lakeside, 45 minutes, 0.00 credits
+March 10, 11:36 PM, call to Hillcrest, 46 minutes, 0.00 credits
+March 13, 11:22 AM, call to Stonebridge, 23 minutes, 0.00 credits
+
+March usage for line 4, number 555-0104
+Fees and taxes on line 4 for March: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for March.
+March 6, 10:07 PM, call to Eastfield, 14 minutes, 0.00 credits
+March 25, 5:08 AM, call to Stonebridge, 26 minutes, 0.00 credits
+March 28, 8:05 AM, call to Stonebridge, 26 minutes, 0.00 credits
+March 18, 5:56 AM, call to Stonebridge, 36 minutes, 0.00 credits
+March 9, 12:26 PM, call to Lakeside, 25 minutes, 0.00 credits
+March 8, 3:05 AM, call to Marlow Bay, 15 minutes, 0.00 credits
+March 22, 4:00 PM, call to Orchard Park, 12 minutes, 0.00 credits
+
+March usage for line 5, number 555-0105
+Fees and taxes on line 5 for March: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for March.
+March 9, 5:00 AM, call to Stonebridge, 35 minutes, 0.00 credits
+March 12, 10:36 PM, call to Marlow Bay, 45 minutes, 0.00 credits
+March 28, 9:39 AM, call to Stonebridge, 44 minutes, 0.00 credits
+March 26, 9:25 PM, call to Stonebridge, 26 minutes, 0.00 credits
+March 4, 8:40 PM, call to Eastfield, 13 minutes, 0.00 credits
+March 3, 4:28 AM, call to Eastfield, 22 minutes, 0.00 credits
+March 20, 1:06 AM, call to Orchard Park, 10 minutes, 0.00 credits
+
+March usage for line 6, number 555-0106
+Fees and taxes on line 6 for March: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for March.
+March 18, 2:23 AM, call to Eastfield, 14 minutes, 0.00 credits
+March 20, 7:09 PM, call to Hillcrest, 39 minutes, 0.00 credits
+March 12, 8:07 AM, call to Stonebridge, 30 minutes, 0.00 credits
+March 16, 8:19 AM, call to Marlow Bay, 7 minutes, 0.00 credits
+March 24, 6:47 PM, call to Stonebridge, 45 minutes, 0.00 credits
+March 6, 9:01 AM, call to Orchard Park, 24 minutes, 0.00 credits
+March 5, 12:34 AM, call to Orchard Park, 20 minutes, 0.00 credits
+
+April usage for line 1, number 555-0101
+Fees and taxes on line 1 for April: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for April.
+April 21, 2:44 PM, call to Orchard Park, 24 minutes, 0.00 credits
+April 6, 6:49 AM, call to Orchard Park, 35 minutes, 0.00 credits
+April 25, 9:21 AM, call to Orchard Park, 13 minutes, 0.00 credits
+April 26, 4:52 PM, call to Lakeside, 15 minutes, 0.00 credits
+April 7, 9:31 PM, call to Lakeside, 2 minutes, 0.00 credits
+April 1, 5:30 PM, call to Marlow Bay, 45 minutes, 0.00 credits
+April 20, 6:28 PM, call to Hillcrest, 6 minutes, 0.00 credits
+
+April usage for line 2, number 555-0102
+Fees and taxes on line 2 for April: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for April.
+April 8, 2:14 PM, call to Marlow Bay, 22 minutes, 0.00 credits
+April 7, 8:39 AM, call to Stonebridge, 42 minutes, 0.00 credits
+April 12, 11:05 AM, call to Stonebridge, 46 minutes, 0.00 credits
+April 25, 4:30 AM, call to Stonebridge, 41 minutes, 0.00 credits
+April 11, 2:51 PM, call to Stonebridge, 26 minutes, 0.00 credits
+April 24, 2:46 AM, call to Marlow Bay, 9 minutes, 0.00 credits
+April 1, 3:37 PM, call to Lakeside, 10 minutes, 0.00 credits
+
+April usage for line 3, number 555-0103
+Fees and taxes on line 3 for April: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for April.
+April 20, 10:30 PM, call to Marlow Bay, 36 minutes, 0.00 credits
+April 18, 3:01 AM, call to Lakeside, 42 minutes, 0.00 credits
+April 4, 9:47 AM, call to Stonebridge, 13 minutes, 0.00 credits
+April 27, 4:01 PM, call to Marlow Bay, 19 minutes, 0.00 credits
+April 17, 4:48 PM, call to Hillcrest, 35 minutes, 0.00 credits
+April 14, 3:03 PM, call to Stonebridge, 43 minutes, 0.00 credits
+April 19, 9:26 AM, call to Orchard Park, 10 minutes, 0.00 credits
+
+April usage for line 4, number 555-0104
+Fees and taxes on line 4 for April: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for April.
+April 17, 9:01 PM, call to Marlow Bay, 39 minutes, 0.00 credits
+April 1, 3:11 AM, call to Stonebridge, 40 minutes, 0.00 credits
+April 24, 2:35 AM, call to Hillcrest, 44 minutes, 0.00 credits
+April 17, 9:35 PM, call to Eastfield, 36 minutes, 0.00 credits
+April 2, 4:12 PM, call to Eastfield, 7 minutes, 0.00 credits
+April 17, 8:35 AM, call to Eastfield, 29 minutes, 0.00 credits
+April 11, 10:32 AM, call to Lakeside, 18 minutes, 0.00 credits
+
+April usage for line 5, number 555-0105
+Fees and taxes on line 5 for April: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for April.
+April 15, 9:34 PM, call to Orchard Park, 16 minutes, 0.00 credits
+April 23, 9:56 PM, call to Orchard Park, 13 minutes, 0.00 credits
+April 27, 8:08 PM, call to Eastfield, 26 minutes, 0.00 credits
+April 15, 6:04 AM, call to Stonebridge, 5 minutes, 0.00 credits
+April 7, 11:19 AM, call to Marlow Bay, 46 minutes, 0.00 credits
+April 21, 11:23 AM, call to Hillcrest, 9 minutes, 0.00 credits
+April 15, 4:47 AM, call to Stonebridge, 32 minutes, 0.00 credits
+
+April usage for line 6, number 555-0106
+Fees and taxes on line 6 for April: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for April.
+April 6, 11:53 AM, call to Marlow Bay, 46 minutes, 0.00 credits
+April 14, 9:25 PM, call to Stonebridge, 13 minutes, 0.00 credits
+April 12, 6:05 PM, call to Eastfield, 22 minutes, 0.00 credits
+April 18, 8:28 AM, call to Stonebridge, 22 minutes, 0.00 credits
+April 17, 10:18 AM, call to Eastfield, 15 minutes, 0.00 credits
+April 4, 2:16 PM, call to Eastfield, 12 minutes, 0.00 credits
+April 9, 3:52 PM, call to Lakeside, 17 minutes, 0.00 credits
+
+May usage for line 1, number 555-0101
+Fees and taxes on line 1 for May: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for May.
+May 13, 3:34 PM, call to Lakeside, 21 minutes, 0.00 credits
+May 3, 5:03 AM, call to Stonebridge, 5 minutes, 0.00 credits
+May 9, 1:40 AM, call to Hillcrest, 6 minutes, 0.00 credits
+May 20, 4:04 PM, call to Eastfield, 30 minutes, 0.00 credits
+May 1, 6:35 PM, call to Hillcrest, 40 minutes, 0.00 credits
+May 5, 1:33 AM, call to Eastfield, 11 minutes, 0.00 credits
+May 9, 1:11 AM, call to Hillcrest, 41 minutes, 0.00 credits
+
+May usage for line 2, number 555-0102
+Fees and taxes on line 2 for May: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for May.
+May 10, 9:48 AM, call to Hillcrest, 29 minutes, 0.00 credits
+May 17, 11:11 PM, call to Hillcrest, 2 minutes, 0.00 credits
+May 9, 1:00 AM, call to Lakeside, 33 minutes, 0.00 credits
+May 18, 4:32 PM, call to Marlow Bay, 29 minutes, 0.00 credits
+May 4, 11:52 PM, call to Lakeside, 32 minutes, 0.00 credits
+May 18, 7:32 PM, call to Lakeside, 14 minutes, 0.00 credits
+May 8, 6:12 AM, call to Stonebridge, 23 minutes, 0.00 credits
+
+May usage for line 3, number 555-0103
+Fees and taxes on line 3 for May: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for May.
+May 2, 3:00 AM, call to Lakeside, 48 minutes, 0.00 credits
+May 9, 7:10 AM, call to Eastfield, 43 minutes, 0.00 credits
+May 27, 7:55 PM, call to Orchard Park, 16 minutes, 0.00 credits
+May 23, 5:02 PM, call to Marlow Bay, 11 minutes, 0.00 credits
+May 9, 8:00 PM, call to Hillcrest, 22 minutes, 0.00 credits
+May 18, 6:15 AM, call to Hillcrest, 14 minutes, 0.00 credits
+May 12, 3:00 PM, call to Stonebridge, 6 minutes, 0.00 credits
+
+May usage for line 4, number 555-0104
+Fees and taxes on line 4 for May: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for May.
+May 16, 5:32 AM, call to Marlow Bay, 33 minutes, 0.00 credits
+May 25, 1:05 PM, call to Eastfield, 10 minutes, 0.00 credits
+May 13, 10:02 PM, call to Eastfield, 20 minutes, 0.00 credits
+May 10, 11:14 AM, call to Orchard Park, 34 minutes, 0.00 credits
+May 28, 3:42 PM, call to Hillcrest, 47 minutes, 0.00 credits
+May 16, 3:18 AM, call to Eastfield, 46 minutes, 0.00 credits
+May 17, 11:27 AM, call to Orchard Park, 33 minutes, 0.00 credits
+
+May usage for line 5, number 555-0105
+Fees and taxes on line 5 for May: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for May.
+May 19, 1:52 AM, call to Eastfield, 2 minutes, 0.00 credits
+May 2, 3:40 PM, call to Eastfield, 25 minutes, 0.00 credits
+May 27, 8:35 AM, call to Lakeside, 2 minutes, 0.00 credits
+May 21, 9:43 AM, call to Stonebridge, 17 minutes, 0.00 credits
+May 1, 8:51 AM, call to Lakeside, 33 minutes, 0.00 credits
+May 18, 2:42 AM, call to Lakeside, 48 minutes, 0.00 credits
+May 16, 5:51 AM, call to Hillcrest, 16 minutes, 0.00 credits
+
+May usage for line 6, number 555-0106
+Fees and taxes on line 6 for May: administrative fee 1.99, regulatory recovery fee 1.50, emergency service fee 0.75. The total due for all lines is shown on the bill for May.
+May 24, 4:14 PM, call to Stonebridge, 25 minutes, 0.00 credits
+May 3, 8:58 PM, call to Eastfield, 40 minutes, 0.00 credits
+May 21, 11:12 AM, call to Orchard Park, 10 minutes, 0.00 credits
+May 11, 5:41 PM, call to Orchard Park, 37 minutes, 0.00 credits
+May 5, 1:30 AM, call to Stonebridge, 18 minutes, 0.00 credits
+May 22, 2:44 AM, call to Lakeside, 32 minutes, 0.00 credits
+May 10, 12:33 PM, call to Stonebridge, 30 minutes, 0.00 credits

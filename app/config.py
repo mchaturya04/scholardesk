@@ -9,8 +9,20 @@ CHAT_MODEL = os.getenv('CHAT_MODEL', 'llama3.2:3b')
 EMBED_MODEL = os.getenv('EMBED_MODEL', 'nomic-embed-text')
 SECURE_COOKIES = os.getenv('SECURE_COOKIES', 'false').lower() == 'true'
 REGISTRATION_OPEN = os.getenv('REGISTRATION_OPEN', 'true').lower() == 'true'
+# How long Ollama keeps a model in memory. Loading it again can take most of a minute.
+KEEP_ALIVE = os.getenv('KEEP_ALIVE', '60m')
+# Which header carries the visitor's address: 'ngrok', 'cloudflare', or empty for direct connections.
+TUNNEL = os.getenv('TUNNEL', '').lower()
+# Limits for each address. A whole class often shares one, so these leave room for about thirty people.
+REGISTER_PER_HOUR = int(os.getenv('REGISTER_PER_HOUR', '40'))
+LOGIN_PER_5_MINUTES = int(os.getenv('LOGIN_PER_5_MINUTES', '60'))
 MAX_UPLOAD = 10 * 1024 * 1024
 MAX_DOCS = 30
 MAX_CHARS = 300_000
 MAX_USERS = 100
+# Passages the model reads for a focused question, and for one that spans the whole library.
+FOCUSED_PASSAGES = 6
+BROAD_PASSAGES = 9
+QUEUE_SECONDS = 120
+UPLOAD_QUEUE_SECONDS = 45
 SESSION_SECONDS = 12 * 60 * 60

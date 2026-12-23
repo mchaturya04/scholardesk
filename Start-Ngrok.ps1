@@ -10,6 +10,7 @@ foreach ($port in @(8000,4040)) {
     if ($listener) { throw "Port $port is already in use. Stop the existing demo or ngrok instance first." }
 }
 $env:SECURE_COOKIES = 'true'
+$env:TUNNEL = 'ngrok'
 $env:ANONYMIZED_TELEMETRY = 'false'
 $env:LANGSMITH_TRACING = 'false'
 New-Item -ItemType Directory -Force -Path runtime | Out-Null

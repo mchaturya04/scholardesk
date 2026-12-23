@@ -4,7 +4,7 @@
 
 - Windows 10/11, 64-bit, and a modern browser.
 - Python **3.12, 64-bit**, from [python.org](https://www.python.org/downloads/windows/). Enable the Python launcher during installation. The pinned environment was tested on Python 3.12.
-- [Ollama for Windows](https://ollama.com/download/windows). Open Ollama once after installation.
+- [Ollama for Windows](https://ollama.com/download/windows). Open Ollama once after installation. Use version 0.12.11 or newer. The sentence check asks Llama how sure it is, and older versions cannot report that.
 - Around 16 GB RAM is a practical target for the selected 3B model. This application was tested on a computer with approximately 16 GB physical memory. GPU acceleration is optional; speed depends on hardware.
 - Allow several GB of disk space for the Python environment, approximately 2.3 GB of model downloads, and additional space for uploaded content and vectors. Internet is required for installation and public sharing.
 
@@ -45,7 +45,7 @@ Keep Ollama running, then run:
 powershell -ExecutionPolicy Bypass -File .\Start-Online.ps1
 ```
 
-Copy the printed `https://...trycloudflare.com` URL. Share that URL with your classmates. Each person creates their own account and sees their own library and conversations. They need only a browser, not Python or Ollama.
+Copy the printed `https://...trycloudflare.com` URL. Share that URL with your classmates. Each person creates their own account and sees their own library and conversations. They need only a browser, not Python or Ollama. If several people ask at once, each one sees their place in line.
 
 A new temporary hostname can take a few minutes to become reachable. If the first visit reports a DNS error, wait briefly and retry the same link before restarting the tunnel.
 
@@ -56,13 +56,17 @@ Use the **HTTPS public link** in online mode. Session cookies are marked Secure 
 ## 5. First demonstration
 
 1. Open the public link and choose **Create account**. Use a username of 3-32 letters, numbers, or underscores and a password of 10-128 characters.
-2. Upload `samples/campus-handbook.txt`, `samples/research-policy.docx`, and `samples/course-outline.pdf`. Wait for ready passages to appear.
-3. Ask: **When does the campus library close on weekdays?** Expected fact: 8 PM.
-4. Click an inline citation or **View source excerpts** to inspect the evidence.
-5. Select the PDF checkbox and ask: **What percentage is the final project worth?** Expected fact: 40%, with page 1 in the source card.
-6. Clear selections and ask: **What is the Horizon Scholarship award amount in dollars?** The sample does not specify an amount; the assistant should acknowledge the missing information.
-7. Open the same public URL in another browser profile or private window, create a second account, and confirm its library is empty.
-8. Return to the first account, reopen a conversation, and use **Export chat**.
+2. Choose **Add the sample files**. Five invented documents are added in a few seconds.
+3. Ask: **What is the security deposit for the hostel?** Expected fact: 200 credits. The sentence is marked green, and the line it came from is marked yellow in the Evidence pane.
+4. Ask: **And when is it returned?** Expected fact: within 21 days after the room check. The app understands that this is a follow-up.
+5. Ask: **Which bill is higher, and by how much?** Expected: the Skylark bill, by 198.99 credits. The app does this subtraction itself.
+6. Choose **How I found this** under an answer to see each search step.
+7. Open **Compare**, choose the two bills, and select **Compare**. Select any cell to see its source line.
+8. Open **Study** and make five questions.
+9. Open the same public URL in a private window, create a second account, and confirm its library is empty.
+10. Return to the first account, reopen a conversation, and use **Export**.
+
+You can also upload your own files. `samples/` holds six more: `campus-handbook.txt`, `research-policy.docx`, `course-outline.pdf`, `brightcart-business-plan.docx`, `internship-agreement.docx`, and `cell-division-notes.txt`.
 
 The sample policies are fictional and should not be presented as real college rules.
 
@@ -78,11 +82,11 @@ The stop command verifies recorded processes belong to this application before e
 
 ## 7. Configuration and data
 
-Copy `config.example.ps1` to `config.ps1` to override model names or registration. Scripts load that file automatically. To close account creation after your classmates have registered, set `$env:REGISTRATION_OPEN = 'false'` in `config.ps1`, then restart the app. Existing accounts can still sign in.
+Copy `config.example.ps1` to `config.ps1` to override model names or registration. Scripts load that file automatically. To close account creation after your classmates have registered, set `$env:REGISTRATION_OPEN = 'false'` in `config.ps1`, then restart the app. Existing accounts can still sign in. `REGISTER_PER_HOUR` (default 40) and `LOGIN_PER_5_MINUTES` (default 60) limit each network address. A class on one Wi-Fi network often shares an address, so the defaults leave room for about thirty people.
 
 The standard models are `llama3.2:3b` and `nomic-embed-text`. You can choose `llama3:8b` for an original Llama 3 model if your course specifically requires it: download it with `ollama pull llama3:8b`, set `CHAT_MODEL` accordingly, and restart. It uses more resources. Never change `EMBED_MODEL` after indexing without using a new empty `DATA_DIR`; embeddings from different models are not interchangeable.
 
-The app stores password hashes, session-token hashes, document metadata, and chats in `data/scholardesk.sqlite3`; extracted document chunks and embeddings live under `data/chroma/`. Original uploaded file bytes are not retained. PDFs are cited by extracted page number. DOCX paragraphs and tables are supported; headers, footnotes, and text in images are outside this implementation.
+The app stores password hashes, session-token hashes, document metadata, and chats in `data/scholardesk.sqlite3`; extracted document chunks and embeddings live under `data/chroma/`. Uploaded PDFs are also kept in `data/originals/`, so a citation can open the real page. They are deleted with the document. Word and text files are not kept after their text is read. PDFs are cited by page number. DOCX paragraphs and tables are supported; headers, footnotes, and text in images are outside this implementation.
 
 Deleting a document removes its index and saved source excerpts. Past generated answers remain in their chats until those chats are deleted. Stop the app before backing up the entire `data/` directory, and keep the backup private. There is no self-service password reset or account administration screen in this college demo. The host operator can manage the local files; do not upload sensitive real-world documents.
 
@@ -94,7 +98,9 @@ Deleting a document removes its index and saved source excerpts. Past generated 
 | Ollama not reachable | Open the Ollama desktop application, or run `ollama serve` in a separate terminal. |
 | Model missing | Run `ollama pull llama3.2:3b` and `ollama pull nomic-embed-text`. |
 | Port 8000 already in use | Stop the existing local or online launcher; do not run both simultaneously. |
-| AI busy | Another user is uploading or asking. Wait and retry; one model job runs at a time. |
+| Waiting in line | One model job runs at a time. The page shows your place and starts by itself. After two minutes it asks you to try again. |
+| A PDF citation shows text, not the page | The PDF was uploaded with the first version, which did not keep the file. Delete it and upload it again. |
+| The sentence check misses clear mistakes | Update Ollama to 0.12.11 or newer, then restart the app. With an older version the check can only compare wording. |
 | First answer is slow | Ollama may need to load the model. Keep prompts short and avoid other memory-heavy apps. |
 | No readable text in PDF | The PDF may be scanned. Apply OCR with a separate tool before uploading. |
 | Word file rejected | Use `.docx`, not legacy `.doc`; remove password protection and reduce file size. |
@@ -105,7 +111,7 @@ Deleting a document removes its index and saved source excerpts. Past generated 
 | Server starts then exits | Read `runtime/server.err.log`; verify packages and model names. |
 | Forgotten password | This demo has no recovery flow. Create a new account or ask the host operator for help; do not edit password hashes manually. |
 
-Limits: 100 accounts per host; 30 files per account; 10 MB per file; 200 PDF pages; 300,000 extracted characters per file; 100 conversations per account; 100 question/answer turns per conversation. Uploads and sign-ins are rate-limited. Quick Tunnels also impose their own limits and do not support SSE; this app uses ordinary HTTP responses.
+Limits: 100 accounts per host; 30 files per account; 10 MB per file; 200 PDF pages; 300,000 extracted characters per file; 100 conversations per account; 100 question/answer turns per conversation. Uploads and sign-ins are rate-limited. Quick Tunnels also impose their own limits and do not support SSE, so answers are streamed as plain lines of JSON.
 
 ## 9. Run the automated tests
 
@@ -113,13 +119,21 @@ Limits: 100 accounts per host; 30 files per account; 10 MB per file; 200 PDF pag
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-The installed locked environment includes pytest. Model-independent tests use a deterministic engine; one test checks actual persistent Chroma with deterministic embeddings. Real Llama evaluation results are documented separately in `docs/EVALUATION.md`.
+The installed locked environment includes pytest. These tests need no model. If you have Node.js 22 or newer, `node --test "tests/js/*.test.js"` runs the browser code tests.
+
+To measure answer quality with the real models (a few minutes, with nobody else using the app):
+
+```powershell
+.\.venv\Scripts\python.exe -m evals.run answers --set test --repeat 3 --save
+```
+
+This updates the **Quality** page. The method and results are in `docs/EVALUATION.md`.
 
 Reference: [Cloudflare Quick Tunnel setup and limitations](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/).
 
 ## 10. ngrok sharing with a free account
 
-The ngrok route was verified over public HTTPS: account access, secure cookies, document upload, a real Llama answer with retrieved sources, deletion, and logout passed. Use this route for the current demonstration. Account-free Cloudflare sharing is also included, but its replacement endpoints did not pass public-access verification during delivery.
+The ngrok route was verified over public HTTPS with the first version of the app: account access, secure cookies, document upload, a real Llama answer with retrieved sources, deletion, and logout passed. Use this route for the current demonstration. Account-free Cloudflare sharing is also included, but its replacement endpoints did not pass public-access verification during delivery.
 
 1. Sign in or create a free account at [ngrok](https://dashboard.ngrok.com/signup). Select the free plan; no paid subscription is needed for this route, and usage quotas apply.
 2. Run `Setup-Ngrok.ps1` if `tools/ngrok.exe` is absent. It downloads the official Windows client. The client has already been installed on the current computer.
