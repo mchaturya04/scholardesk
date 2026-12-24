@@ -44,6 +44,7 @@ _ABSENT = re.compile(r"""\b(?:(?:can(?:not|['’]t)|could(?:\ not|n['’]t)|unab
     |not\ (?:explicitly\ )?(?:mentioned|specified|provided|stated|found|available|included|given)
     |(?:do(?:es)?|did)(?:\ not|n['’]t)\ (?:explicitly\ )?(?:mention|specify|state|provide|contain|include|say|give|list))\b""",
                      re.IGNORECASE | re.VERBOSE)
+_ABSENT_WORDS = frozenset('included provided specified mentioned stated available given listed found contain list give specify'.split())
 _NEGATION = re.compile(r"\b(?:no|not|never|none|neither|nor|without|cannot|\w+n['’]t)\b", re.IGNORECASE)
 _ONE_SAYS_NOT = 'One says “not” and the other does not. Read the source.'
 _NUMBER = re.compile(r'\d+(?:[.,]\d+)*')
@@ -193,10 +194,10 @@ def _absent_from_sources(statement: str, sources: list[dict], known_terms: set[s
 
 def check_statement(statement: str, sources: list[dict], embed: Embed | None = None, judge: Judge | None = None) -> Verdict:
     """Compare one sentence with the sources and explain the first problem found."""
-    if _ABSENT.search(statement):
+    windows = [w for s in sources for w in _windows(s)]
+    if _ABSENT.search(statement) and not _source_covers(statement, windows):
         return Verdict('absent', 'Says this is not in the documents.')
     name_terms = {t for s in sources for t in tokens(re.sub(r'[_\-.]+', ' ', s['name']))}
-    windows = [w for s in sources for w in _windows(s)]
     in_sources = {t for w in windows for t in w.terms}
     claim = _terms(statement) - _REPORTING - (name_terms - in_sources)
     if not claim or not windows:
@@ -219,6 +220,17 @@ def check_statement(statement: str, sources: list[dict], embed: Embed | None = N
         if confidence is not None:
             return _judged(window, score, confidence)
     return _by_wording(statement, window, score, complete)
+
+
+def _source_covers(statement: str, windows: list[_Window]) -> bool:
+    """True if "The rent does not include electricity" repeats or contradicts a line, so it is a fact to check.
+
+    Without such a line, the sentence says that the documents are silent about something.
+    """
+    claim = _terms(statement) - _REPORTING - _ABSENT_WORDS
+    lines = [w for w in windows if w.units == 1]
+    return any(_is_turned_around(statement, w) or (claim and _NEGATION.search(w.text) and len(claim & w.terms) >= CLEAR_WORDING_AT * len(claim))
+               for w in lines)
 
 
 def _closest(statement: str, windows: list[_Window], scores: list[float]) -> tuple[_Window, float, bool]:

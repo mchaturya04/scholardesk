@@ -58,6 +58,13 @@ def test_not_stated_and_missing_cells_are_shown_as_absent():
     assert [c['status'] for c in cells] == ['absent', 'absent']
 
 
+def test_a_cell_may_say_what_a_document_excludes():
+    library = [passage('hostel', 'The rent does not include electricity. The deposit is 200 credits.')]
+    engine = ScriptedEngine([{'aspect_1': 'The rent does not include electricity.'}], library)
+    cell = list(compare(engine, 'u', ['hostel'], ['Electricity']))[1]['cells'][0]
+    assert (cell['text'], cell['status']) == ('The rent does not include electricity.', 'supported')
+
+
 def test_the_model_suggests_aspects_when_none_are_given():
     engine = ScriptedEngine([{'aspects': ['cost', 'Cost', 'notice period']}, {'aspect_1': 'Not stated', 'aspect_2': 'Not stated'}], LIBRARY)
     assert next(compare(engine, 'u', ['hostel'], []))['aspects'] == ['Cost', 'Notice period']

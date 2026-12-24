@@ -97,7 +97,7 @@ The table above and the Quality page show the result **before** these fixes. The
 node --test "tests/js/*.test.js"
 ```
 
-182 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They need no model, so they give the same result every time.
+198 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They need no model, so they give the same result every time.
 
 | Area | What is tested |
 |---|---|

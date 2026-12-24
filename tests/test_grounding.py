@@ -211,3 +211,25 @@ def test_a_dropped_or_added_not_is_never_green_even_if_the_judge_agrees(line, st
 def test_a_copied_line_with_a_different_last_word_goes_to_the_judge():
     text = 'All designs made at the studio belong to the company. Tell the designer about any problem.'
     assert check_statement('All designs made at the studio belong to the designer.', [source(1, text)], judge=lambda passage, claim: 0.01).status == 'check'
+
+
+RENT = [source(1, 'The monthly rent is 400 credits. The rent does not include electricity.\nThe price includes breakfast.', 'hostel-rules.txt')]
+
+
+@pytest.mark.parametrize('statement', ['The rent does not include electricity [1].', 'Electricity is not included.'])
+def test_a_negative_fact_from_the_source_is_checked_like_any_other(statement):
+    result = check_statement(statement, RENT)
+    assert result.source == 1 and 'does not include electricity' in result.quote
+
+
+def test_a_negative_fact_copied_from_the_source_is_supported():
+    assert check_statement('The rent does not include electricity.', RENT).status == 'supported'
+
+
+def test_a_false_negative_is_not_mistaken_for_missing_information():
+    assert check_statement('The price does not include breakfast.', RENT).status == 'check'
+
+
+def test_missing_information_stays_absent_next_to_a_negative_fact():
+    for statement in ('The deposit amount is not provided.', 'The documents do not mention the electricity supplier.'):
+        assert check_statement(statement, RENT).status == 'absent'

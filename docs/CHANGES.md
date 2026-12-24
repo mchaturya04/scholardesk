@@ -13,6 +13,16 @@ These fixes are still in the app, some in another form:
 - **Fix 3** is now `tidy_answer` in `app/grounding.py`. The app also checks whether a passage supports each sentence.
 - **Fix 5** is no longer needed. The app can now summarize several files.
 
+## Fixes to the second version
+
+Found by testing the second version against a running server. Claude Code found these and drafted the fixes.
+
+- **Stop froze the AI for everyone.** When someone pressed Stop or closed the tab, the app kept the model, or that person's place in line. Everyone after them waited and then got an error. The response now always gives both back (`app/streaming.py`).
+- **Facts with "not" were treated as missing.** "The rent does not include electricity" was labelled as not in the documents, and Compare showed "Not stated", even when a file says exactly that. Such a sentence is now checked when a line in the file covers it (`app/grounding.py`).
+- **Some narrow questions were answered like summaries.** "What is the difference between mitosis and meiosis?" gave every file a place and left little room for the right one. Comparing topics is now separate from comparing files (`app/retrieval.py`). None of the 61 evaluation questions changes category.
+
+The measured results in `EVALUATION.md` are from before these three fixes.
+
 ## 1. Visitors over ngrok shared one rate limit
 
 - **Problem:** the app recognised only Cloudflare's visitor-address header. Over ngrok every visitor looked like `127.0.0.1`, so the limit of 5 registrations per hour applied to everyone together. In a simulation of 8 visitors, the 6th was refused.

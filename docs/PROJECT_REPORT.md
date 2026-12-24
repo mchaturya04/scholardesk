@@ -165,7 +165,7 @@ The two misses were a dropped "not" and a changed last word. A rehearsal of the 
 
 ### 6.3 Software tests
 
-182 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They cover accounts and privacy, uploads and deletion, search, the sentence check, sums, the page view, the waiting line, streaming, and the comparison and study tools. They use stand-in models, so they check the software and not the quality of Llama. They include the tests written by the team for the first version and its first fixes.
+198 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They cover accounts and privacy, uploads and deletion, search, the sentence check, sums, the page view, the waiting line, streaming, and the comparison and study tools. They use stand-in models, so they check the software and not the quality of Llama. They include the tests written by the team for the first version and its first fixes.
 
 The interface was also checked in Microsoft Edge with the real models, at widths from 320 to 1920 pixels, with the keyboard alone, and with an automated accessibility scan. Firefox and Safari were not tested.
 

@@ -86,7 +86,7 @@ Runtime folders `.venv/`, `data/`, `runtime/`, and downloaded connector executab
 .\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-182 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They use stand-in models, so they check the software and not the quality of the answers.
+198 Python tests and 10 browser-code tests pass. The Python tests cover 95% of the server code. They use stand-in models, so they check the software and not the quality of the answers.
 
 On 40 questions kept aside for testing, this version answered 37 correctly and the first version 35 (middle of three runs). Every answer in this version cites a source, compared with 68% before. The sentence check caught 19 of 21 planted mistakes. The test is small and uses invented files. See `docs/EVALUATION.md` for the method, the wrong answers, and the limits.
 

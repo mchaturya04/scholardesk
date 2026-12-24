@@ -60,13 +60,19 @@ def test_a_keyword_hit_on_common_words_only_cannot_outrank_a_match_in_meaning():
     'What do these two files have in common?',
     'Compare the bill and the plan',
     'What is the difference between them?',
-    'Give me an overview of each document'])
+    'Give me an overview of each document',
+    'What are these documents about?',
+    'What are the differences in these documents?',
+    'How do these files differ on notice periods?',
+    'What are the main requirements or rules in these documents?'])
 def test_broad_questions_ask_for_every_document(question):
     assert plan_question(question, [], DOCS).broad
 
 
 @pytest.mark.parametrize('question', [
-    'What is the total amount due?', 'When does the library close?', 'Who approves the final dataset?'])
+    'What is the total amount due?', 'When does the library close?', 'Who approves the final dataset?',
+    'What is the difference between mitosis and meiosis?', 'Compare supervised and unsupervised learning.',
+    'What is the late fee in my documents?', 'What is the difference between RAM and ROM in my documents?'])
 def test_specific_questions_stay_focused(question):
     assert not plan_question(question, [], DOCS).broad
 
