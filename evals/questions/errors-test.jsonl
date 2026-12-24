@@ -1,0 +1,42 @@
+{"document": "campus-handbook.txt", "statement": "The computing lab is open from 9 AM on weekdays.", "correct": true, "error": ""}
+{"document": "campus-handbook.txt", "statement": "The computing lab is open from 7 AM on weekdays.", "correct": false, "error": "number"}
+{"document": "campus-handbook.txt", "statement": "You need a student ID to enter the laboratory.", "correct": true, "error": ""}
+{"document": "campus-handbook.txt", "statement": "You need a library card to enter the laboratory.", "correct": false, "error": "swapped"}
+{"document": "campus-handbook.txt", "statement": "Books can be renewed once if nobody has reserved them.", "correct": true, "error": ""}
+{"document": "campus-handbook.txt", "statement": "Books can never be renewed.", "correct": false, "error": "opposite"}
+{"document": "course-outline.pdf", "statement": "The final project is worth more than the written examination.", "correct": true, "error": ""}
+{"document": "course-outline.pdf", "statement": "The written examination is worth 40 percent of the grade.", "correct": false, "error": "swapped"}
+{"document": "research-policy.docx", "statement": "Backups must be kept for 30 days after the final submission.", "correct": true, "error": ""}
+{"document": "research-policy.docx", "statement": "Backups must be kept for 30 weeks after the final submission.", "correct": false, "error": "swapped"}
+{"document": "hostel-rules.txt", "statement": "Clothes dryers in the basement are free.", "correct": true, "error": ""}
+{"document": "hostel-rules.txt", "statement": "Each wash costs 5 credits.", "correct": false, "error": "number"}
+{"document": "hostel-rules.txt", "statement": "The warden is Ms. Farida Noor.", "correct": true, "error": ""}
+{"document": "hostel-rules.txt", "statement": "The warden is Mr. Karim Aziz.", "correct": false, "error": "name"}
+{"document": "hostel-rules.txt", "statement": "Residents must not move furniture from one room to another.", "correct": true, "error": ""}
+{"document": "hostel-rules.txt", "statement": "Residents may move furniture between rooms.", "correct": false, "error": "opposite"}
+{"document": "hostel-rules.txt", "statement": "The deposit is 200 credits.", "correct": true, "error": ""}
+{"document": "hostel-rules.txt", "statement": "The hostel has a swimming pool on the roof.", "correct": false, "error": "invented"}
+{"document": "cell-division-notes.txt", "statement": "In anaphase, spindle fibres pull the sister chromatids apart.", "correct": true, "error": ""}
+{"document": "cell-division-notes.txt", "statement": "In prophase, spindle fibres pull the sister chromatids apart.", "correct": false, "error": "swapped"}
+{"document": "cell-division-notes.txt", "statement": "DNA is copied during the S phase.", "correct": true, "error": ""}
+{"document": "cell-division-notes.txt", "statement": "Animal cells divide by building a cell plate.", "correct": false, "error": "swapped"}
+{"document": "riverlight-power-bill.pdf", "statement": "Usage fell by 18 percent compared with September.", "correct": true, "error": ""}
+{"document": "riverlight-power-bill.pdf", "statement": "Usage rose by 18 percent compared with September.", "correct": false, "error": "opposite"}
+{"document": "riverlight-power-bill.pdf", "statement": "Setting up automatic payment lowers the next bill by 2 percent.", "correct": true, "error": ""}
+{"document": "riverlight-power-bill.pdf", "statement": "Meter rental costs 12.00 credits.", "correct": false, "error": "swapped"}
+{"document": "exam-regulations.pdf", "statement": "Ill students have 3 working days to send a medical certificate.", "correct": true, "error": ""}
+{"document": "exam-regulations.pdf", "statement": "Phones may be used during the exam.", "correct": false, "error": "opposite"}
+{"document": "exam-regulations.pdf", "statement": "The re-marking fee is given back if the grade improves.", "correct": true, "error": ""}
+{"document": "exam-regulations.pdf", "statement": "Students receive free coffee before each exam.", "correct": false, "error": "invented"}
+{"document": "machine-learning-notes.pdf", "statement": "The data is split 70, 15 and 15 percent.", "correct": true, "error": ""}
+{"document": "machine-learning-notes.pdf", "statement": "Precision is the share of real positives that the model finds.", "correct": false, "error": "swapped"}
+{"document": "machine-learning-notes.pdf", "statement": "A model that is too simple underfits.", "correct": true, "error": ""}
+{"document": "machine-learning-notes.pdf", "statement": "Exercise 4 is due on 21 December.", "correct": false, "error": "number"}
+{"document": "brightcart-business-plan.docx", "statement": "BrightCart breaks even once it has 160 shops.", "correct": true, "error": ""}
+{"document": "brightcart-business-plan.docx", "statement": "FreshLoop is cheaper for small shops than BrightCart.", "correct": false, "error": "opposite"}
+{"document": "brightcart-business-plan.docx", "statement": "Priya Nair leads sales and shop training.", "correct": true, "error": ""}
+{"document": "brightcart-business-plan.docx", "statement": "Imani Okafor leads sales and shop training.", "correct": false, "error": "swapped"}
+{"document": "internship-agreement.docx", "statement": "Travel costs are paid back up to 60 credits a month.", "correct": true, "error": ""}
+{"document": "internship-agreement.docx", "statement": "The internship was started by Professor Olga Brandt.", "correct": false, "error": "name"}
+{"document": "internship-agreement.docx", "statement": "The intern has 5 days of paid leave.", "correct": true, "error": ""}
+{"document": "internship-agreement.docx", "statement": "Code written during the internship belongs to the intern.", "correct": false, "error": "swapped"}

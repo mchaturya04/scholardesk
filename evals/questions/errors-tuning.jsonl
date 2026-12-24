@@ -1,0 +1,40 @@
+{"document": "campus-handbook.txt", "statement": "The library is open until 8 PM on weekdays.", "correct": true, "error": ""}
+{"document": "campus-handbook.txt", "statement": "The library is open until 9 PM on weekdays.", "correct": false, "error": "number"}
+{"document": "campus-handbook.txt", "statement": "Late returns cost two credits per day.", "correct": true, "error": ""}
+{"document": "campus-handbook.txt", "statement": "Late returns cost three credits per day.", "correct": false, "error": "number"}
+{"document": "campus-handbook.txt", "statement": "The library does not open on Sundays.", "correct": true, "error": ""}
+{"document": "campus-handbook.txt", "statement": "The library is open on Sundays.", "correct": false, "error": "opposite"}
+{"document": "campus-handbook.txt", "statement": "An extension needs approval from the course instructor.", "correct": true, "error": ""}
+{"document": "campus-handbook.txt", "statement": "An extension needs approval from the college dean.", "correct": false, "error": "swapped"}
+{"document": "course-outline.pdf", "statement": "Weekly assignments count for 25 percent of the grade.", "correct": true, "error": ""}
+{"document": "course-outline.pdf", "statement": "Weekly assignments count for 20 percent of the grade.", "correct": false, "error": "number"}
+{"document": "research-policy.docx", "statement": "The supervisor approves the final dataset.", "correct": true, "error": ""}
+{"document": "research-policy.docx", "statement": "The librarian approves the final dataset.", "correct": false, "error": "swapped"}
+{"document": "hostel-rules.txt", "statement": "Electric heaters are banned because they can cause a fire.", "correct": true, "error": ""}
+{"document": "hostel-rules.txt", "statement": "Electric heaters are allowed in every room.", "correct": false, "error": "opposite"}
+{"document": "hostel-rules.txt", "statement": "Guests may use the common room until 7 PM.", "correct": true, "error": ""}
+{"document": "hostel-rules.txt", "statement": "The hostel offers free breakfast every morning.", "correct": false, "error": "invented"}
+{"document": "cell-division-notes.txt", "statement": "Chromosomes line up in the middle of the cell during metaphase.", "correct": true, "error": ""}
+{"document": "cell-division-notes.txt", "statement": "Chromosomes line up in the middle of the cell during telophase.", "correct": false, "error": "swapped"}
+{"document": "cell-division-notes.txt", "statement": "Meiosis produces four cells.", "correct": true, "error": ""}
+{"document": "cell-division-notes.txt", "statement": "Meiosis produces two identical cells.", "correct": false, "error": "swapped"}
+{"document": "riverlight-power-bill.pdf", "statement": "The bill comes to 86.45 credits and is payable by 22 November 2026.", "correct": true, "error": ""}
+{"document": "riverlight-power-bill.pdf", "statement": "The bill comes to 86.45 credits and is payable by 27 November 2026.", "correct": false, "error": "number"}
+{"document": "riverlight-power-bill.pdf", "statement": "Reconnecting the power costs 30 credits.", "correct": true, "error": ""}
+{"document": "riverlight-power-bill.pdf", "statement": "Riverlight offers a refund for solar panels.", "correct": false, "error": "invented"}
+{"document": "exam-regulations.pdf", "statement": "You need 50 percent to pass a course.", "correct": true, "error": ""}
+{"document": "exam-regulations.pdf", "statement": "You need 60 percent to pass a course.", "correct": false, "error": "number"}
+{"document": "exam-regulations.pdf", "statement": "Dr. Helena Marsh chairs the Academic Integrity Board.", "correct": true, "error": ""}
+{"document": "exam-regulations.pdf", "statement": "Dr. Samuel Price chairs the Academic Integrity Board.", "correct": false, "error": "name"}
+{"document": "machine-learning-notes.pdf", "statement": "Recall measures how many of the real positives the model finds.", "correct": true, "error": ""}
+{"document": "machine-learning-notes.pdf", "statement": "L1 regularisation adds the sum of squared weights.", "correct": false, "error": "swapped"}
+{"document": "machine-learning-notes.pdf", "statement": "A learning rate that is too large makes the loss jump around.", "correct": true, "error": ""}
+{"document": "machine-learning-notes.pdf", "statement": "The course uses a transformer trained on tweets.", "correct": false, "error": "invented"}
+{"document": "brightcart-business-plan.docx", "statement": "FreshLoop takes 15 percent of each sale.", "correct": true, "error": ""}
+{"document": "brightcart-business-plan.docx", "statement": "BrightCart takes 15 percent of each sale.", "correct": false, "error": "swapped"}
+{"document": "brightcart-business-plan.docx", "statement": "Ten of the twelve pilot shops wanted to continue.", "correct": true, "error": ""}
+{"document": "brightcart-business-plan.docx", "statement": "All pilot shops refused to continue.", "correct": false, "error": "opposite"}
+{"document": "internship-agreement.docx", "statement": "The intern is paid 900 credits each month.", "correct": true, "error": ""}
+{"document": "internship-agreement.docx", "statement": "The intern is paid 950 credits each month.", "correct": false, "error": "number"}
+{"document": "internship-agreement.docx", "statement": "Company data must stay confidential for two years after the internship.", "correct": true, "error": ""}
+{"document": "internship-agreement.docx", "statement": "The intern receives a company laptop to keep.", "correct": false, "error": "invented"}

@@ -1,0 +1,27 @@
+BIOLOGY 101: NOTES ON CELL DIVISION
+Sample study notes.
+
+Why cells divide
+Cells divide so that an organism can grow, replace worn-out cells, and reproduce. A human body replaces billions of cells every day.
+Before a cell divides it copies its DNA during the S phase of interphase. Interphase takes up about 90 percent of the cell cycle.
+
+Mitosis
+Mitosis produces two daughter cells that are genetically identical to the parent cell. Human body cells have 46 chromosomes, and each daughter cell also receives 46.
+The stages are prophase, metaphase, anaphase, and telophase.
+In prophase the chromosomes condense and become visible, and the nuclear envelope starts to break down.
+In metaphase the chromosomes line up along the middle of the cell.
+In anaphase the sister chromatids are pulled apart toward opposite poles by spindle fibres.
+In telophase a new nuclear envelope forms around each set of chromosomes. Cytokinesis then splits the cytoplasm.
+
+Meiosis
+Meiosis makes gametes, which are sperm and egg cells. It has two rounds of division and produces four cells.
+Each gamete has 23 chromosomes, half the usual number. When two gametes join, the full number of 46 is restored.
+Crossing over happens in prophase I. Matching chromosomes swap pieces of DNA, which creates new combinations of genes.
+
+Checkpoints and cancer
+The cell cycle has checkpoints that stop division when DNA is damaged. The protein p53 acts at the G1 checkpoint and can trigger cell death.
+Cancer can begin when checkpoints fail and damaged cells keep dividing. Mutations in the gene for p53 are found in about half of human tumours.
+
+Plant cells
+Plant cells have a rigid wall, so they cannot pinch in two. They build a cell plate down the middle instead.
+Animal cells divide by forming a cleavage furrow.

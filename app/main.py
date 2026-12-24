@@ -1,23 +1,28 @@
 import hashlib
 import json
 import logging
-import re
 import sqlite3
-import threading
 import uuid
 from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
+from typing import Annotated
 from urllib.parse import urlsplit
 from fastapi import FastAPI, Depends, File, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from . import config, rag
+from . import chats as saved_chats
+from . import config, library, originals, pageview, rag
+from .compare import MAX_ASPECT_CHARS, MAX_ASPECTS, MAX_DOCUMENTS, compare
 from .db import connection, initialize
+from .jobs import ModelBusy
 from .security import current_user, client_key, hasher, limit, set_session, verify
+from .streaming import event_stream, in_line
+from .study import MAX_CARDS, make_cards
 
 logger = logging.getLogger('scholardesk')
 engine = None
+QUALITY_REPORT = config.ROOT / 'evals' / 'results.json'
 
 @asynccontextmanager
 async def lifespan(app):
@@ -28,13 +33,9 @@ async def lifespan(app):
         if previous and previous['value'] != config.EMBED_MODEL:
             raise RuntimeError('EMBED_MODEL differs from the stored index. Restore the previous value or use a new DATA_DIR.')
         db.execute("INSERT OR IGNORE INTO settings VALUES('embedding_model',?)", (config.EMBED_MODEL,))
-        # Vectors made with and without task prefixes are not comparable, so older documents need re-uploading.
-        stored = db.execute("SELECT value FROM settings WHERE key='embedding_format'").fetchone()
-        if (stored['value'] if stored else 'plain') != rag.EMBEDDING_FORMAT:
-            db.execute("UPDATE documents SET status='failed',error='Search was upgraded. Delete and upload again.' WHERE status='ready'")
-        db.execute("INSERT OR REPLACE INTO settings VALUES('embedding_format',?)", (rag.EMBEDDING_FORMAT,))
     if engine is None:
         engine = rag.Engine()
+        rag.warm_up_in_background(engine)
     yield
 
 app = FastAPI(title='ScholarDesk', lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -86,7 +87,9 @@ async def safeguards(request: Request, call_next):
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['Referrer-Policy'] = 'no-referrer'
-    response.headers['Content-Security-Policy'] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
+        "frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
     response.headers['Cache-Control'] = 'no-store'
     return response
 
@@ -101,24 +104,25 @@ class Question(BaseModel):
     chat_id: str | None = None
     document_ids: list[str] = Field(default_factory=list, max_length=config.MAX_DOCS)
 
-# Each waiting request holds a server thread, so the queue is bounded to keep the rest of the app responsive.
-model_queue = threading.BoundedSemaphore(config.MAX_WAITING)
+class Comparison(BaseModel):
+    document_ids: list[str] = Field(min_length=2, max_length=MAX_DOCUMENTS)
+    aspects: list[Annotated[str, Field(max_length=MAX_ASPECT_CHARS)]] = Field(default_factory=list, max_length=MAX_ASPECTS)
+
+class StudyRequest(BaseModel):
+    document_ids: list[str] = Field(default_factory=list, max_length=config.MAX_DOCS)
+    count: int = Field(default=5, ge=1, le=MAX_CARDS)
+
+class Quote(BaseModel):
+    page: int = Field(ge=1, le=10_000)
+    quote: str = Field(default='', max_length=2000)
 
 @contextmanager
 def model_job():
-    busy = HTTPException(503, 'The local AI is helping other users. Please try again shortly.', headers={'Retry-After': '10'})
-    if not model_queue.acquire(blocking=False):
-        raise busy
     try:
-        acquired = rag.model_lock.acquire(timeout=config.MODEL_WAIT_SECONDS)
-    finally:
-        model_queue.release()
-    if not acquired:
-        raise busy
-    try:
-        yield
-    finally:
-        rag.model_lock.release()
+        with rag.model_line.turn(config.MODEL_WAIT_SECONDS):
+            yield
+    except ModelBusy:
+        raise HTTPException(503, 'The local AI is helping other users. Please try again shortly.', headers={'Retry-After': '10'}) from None
 
 @app.get('/api/health')
 def health():
@@ -126,8 +130,7 @@ def health():
 
 @app.post('/api/register', status_code=201)
 def register(body: Credentials, request: Request, response: Response):
-    # Classmates on one campus network share an address, so per-address limits must fit a whole class.
-    limit('register:' + client_key(request), 60, 3600)
+    limit('register:' + client_key(request), config.REGISTER_PER_HOUR, 3600)
     if not config.REGISTRATION_OPEN:
         raise HTTPException(403, 'New account registration is closed for this demo.')
     username = body.username.lower()
@@ -141,13 +144,13 @@ def register(body: Credentials, request: Request, response: Response):
                 raise HTTPException(409, 'This demo has reached its account limit.')
             db.execute('INSERT INTO users(id,username,password) VALUES(?,?,?)', (user_id, username, password_hash))
     except sqlite3.IntegrityError:
-        raise HTTPException(409, 'That username is already taken.')
+        raise HTTPException(409, 'That username is already taken.') from None
     set_session(response, user_id)
     return {'id': user_id, 'username': username}
 
 @app.post('/api/login')
 def login(body: Credentials, request: Request, response: Response):
-    limit('login:' + client_key(request), 60, 300)
+    limit('login:' + client_key(request), config.LOGIN_PER_5_MINUTES, 300)
     limit('login-user:' + body.username.lower(), 20, 300)
     with connection() as db:
         user = db.execute('SELECT * FROM users WHERE username=?', (body.username.lower(),)).fetchone()
@@ -175,67 +178,51 @@ def status(user=Depends(current_user)):
 @app.get('/api/documents')
 def documents(user=Depends(current_user)):
     with connection() as db:
-        return [dict(row) for row in db.execute('''SELECT id,name,size,pages,chunks,status,error,created
-                    FROM documents WHERE user_id=? ORDER BY created DESC,id''', (user['id'],))]
+        rows = db.execute('''SELECT id,name,size,pages,chunks,status,error,created
+                    FROM documents WHERE user_id=? ORDER BY created DESC,id''', (user['id'],)).fetchall()
+    return [{**dict(row), 'viewable': originals.find(user['id'], row['id']) is not None} for row in rows]
 
 @app.post('/api/documents', status_code=201)
 def upload(file: UploadFile = File(...), user=Depends(current_user)):
     limit('upload:' + user['id'], 12, 3600)
     name = (file.filename or 'document').replace('\\', '/').rsplit('/', 1)[-1][:160]
-    suffix = Path(name).suffix.lower()
-    if suffix not in ('.pdf', '.docx', '.txt'):
+    if Path(name).suffix.lower() not in library.FORMATS:
         raise HTTPException(400, 'Supported formats: PDF, Word (.docx), and UTF-8 text (.txt).')
     content = file.file.read(config.MAX_UPLOAD + 1)
     if not content or len(content) > config.MAX_UPLOAD:
         raise HTTPException(413, 'Upload a nonempty file no larger than 10 MB.')
-    digest = hashlib.sha256(content).hexdigest()
     with model_job():
-        with connection() as db:
-            if db.execute('SELECT COUNT(*) FROM documents WHERE user_id=?', (user['id'],)).fetchone()[0] >= config.MAX_DOCS:
-                raise HTTPException(409, 'Your library is full (30 documents). Delete a document first.')
-            if db.execute('SELECT 1 FROM documents WHERE user_id=? AND digest=?', (user['id'], digest)).fetchone():
-                raise HTTPException(409, 'This document is already in your library. Delete its entry to upload again.')
-        try:
-            pages = rag.extract(content, suffix)
-        except ValueError as exc:
-            raise HTTPException(400, str(exc))
-        except Exception:
-            raise HTTPException(400, 'The file could not be read. Check that it is a valid, unencrypted document.')
-        document_id = str(uuid.uuid4())
-        chunks = rag.chunks_for(pages, document_id, name)
-        with connection() as db:
-            db.execute('''INSERT INTO documents(id,user_id,name,digest,size,pages,chunks,status)
-                        VALUES(?,?,?,?,?,?,?,'indexing')''',
-                       (document_id, user['id'], name, digest, len(content), len(pages) if suffix == '.pdf' else 0, len(chunks)))
-        try:
-            engine.add(user['id'], chunks, document_id)
-        except Exception:
-            logger.exception('Document indexing failed')
-            with connection() as db:
-                db.execute("UPDATE documents SET status='failed',error=? WHERE id=?", (
-                    'Indexing failed. Check Ollama and the embedding model on the host, then delete and upload again.', document_id))
-            raise HTTPException(503, 'Indexing failed. The failed entry can be deleted and uploaded again after Ollama is ready.')
-        with connection() as db:
-            db.execute("UPDATE documents SET status='ready' WHERE id=?", (document_id,))
-    return {'id': document_id, 'name': name, 'chunks': len(chunks), 'status': 'ready'}
+        return library.add(engine, user['id'], name, content)
+
+@app.post('/api/samples', status_code=201)
+def add_samples(user=Depends(current_user)):
+    limit('samples:' + user['id'], 6, 3600)
+    with model_job():
+        return {'added': library.add_starters(engine, user['id'])}
 
 @app.delete('/api/documents/{document_id}')
 def delete_document(document_id: str, user=Depends(current_user)):
     with model_job():
-        with connection() as db:
-            doc = db.execute('SELECT id FROM documents WHERE id=? AND user_id=?', (document_id, user['id'])).fetchone()
-        if not doc:
-            raise HTTPException(404, 'Document not found.')
-        engine.delete(user['id'], document_id)
-        with connection() as db:
-            db.execute('DELETE FROM documents WHERE id=? AND user_id=?', (document_id, user['id']))
-            # Stored source excerpts must not retain deleted document text.
-            rows = db.execute('''SELECT messages.id,messages.sources FROM messages JOIN chats ON chats.id=messages.chat_id
-                               WHERE chats.user_id=?''', (user['id'],)).fetchall()
-            for row in rows:
-                sources = [s for s in json.loads(row['sources']) if s['document_id'] != document_id]
-                db.execute('UPDATE messages SET sources=? WHERE id=?', (json.dumps(sources), row['id']))
+        library.remove(engine, user['id'], document_id)
     return {'ok': True, 'message': 'Document removed. Past generated chat answers remain until you delete those chats.'}
+
+@app.get('/api/documents/{document_id}/pages/{number}')
+def document_page(document_id: str, number: int, user=Depends(current_user)):
+    limit('page:' + user['id'], 120)
+    path = library.original_pdf(user['id'], document_id)
+    try:
+        return Response(pageview.render(path, number), media_type='image/png')
+    except pageview.PageMissing:
+        raise HTTPException(404, 'This document has no such page.') from None
+
+@app.post('/api/documents/{document_id}/locate')
+def locate_quote(document_id: str, body: Quote, user=Depends(current_user)):
+    limit('page:' + user['id'], 120)
+    path = library.original_pdf(user['id'], document_id)
+    try:
+        return pageview.locate(path, body.page, body.quote)
+    except pageview.PageMissing:
+        raise HTTPException(404, 'This document has no such page.') from None
 
 @app.get('/api/chats')
 def chats(user=Depends(current_user)):
@@ -245,54 +232,82 @@ def chats(user=Depends(current_user)):
 @app.get('/api/chats/{chat_id}')
 def chat(chat_id: str, user=Depends(current_user)):
     with connection() as db:
-        if not db.execute('SELECT 1 FROM chats WHERE id=? AND user_id=?', (chat_id, user['id'])).fetchone():
+        if not saved_chats.owned(db, user['id'], chat_id):
             raise HTTPException(404, 'Conversation not found.')
-        return [{**dict(row), 'sources': json.loads(row['sources'])} for row in
-                db.execute('SELECT id,role,content,sources,created FROM messages WHERE chat_id=? ORDER BY id', (chat_id,))]
+        return saved_chats.messages(db, chat_id)
 
 @app.delete('/api/chats/{chat_id}')
 def delete_chat(chat_id: str, user=Depends(current_user)):
-    with model_job(), connection() as db:
+    with connection() as db:
         if not db.execute('DELETE FROM chats WHERE id=? AND user_id=?', (chat_id, user['id'])).rowcount:
             raise HTTPException(404, 'Conversation not found.')
     return {'ok': True}
 
-@app.post('/api/ask')
-def ask(body: Question, user=Depends(current_user)):
+def prepare_question(body, user):
     question = body.question.strip()
     if not question:
         raise HTTPException(400, 'Enter a question first.')
     limit('ask:' + user['id'], 15, 300)
+    with connection() as db:
+        selected = library.ready(db, user['id'], body.document_ids)
+        return question, selected, saved_chats.history(db, user['id'], body.chat_id)
+
+@app.post('/api/ask')
+def ask(body: Question, user=Depends(current_user)):
+    """The whole answer in one response. The browser uses /api/ask/stream instead."""
+    question, selected, history = prepare_question(body, user)
     with model_job():
-        with connection() as db:
-            ready = {r['id'] for r in db.execute("SELECT id FROM documents WHERE user_id=? AND status='ready'", (user['id'],))}
-            selected = list(dict.fromkeys(body.document_ids)) if body.document_ids else sorted(ready)
-            if not selected:
-                raise HTTPException(400, 'Upload a document before asking a question.')
-            if not set(selected) <= ready:
-                raise HTTPException(404, 'One or more selected documents are unavailable.')
-            if body.chat_id:
-                if not db.execute('SELECT 1 FROM chats WHERE id=? AND user_id=?', (body.chat_id, user['id'])).fetchone():
-                    raise HTTPException(404, 'Conversation not found.')
-                history = [dict(row) for row in db.execute('SELECT role,content FROM messages WHERE chat_id=? ORDER BY id DESC LIMIT 6', (body.chat_id,))][::-1]
-                if db.execute('SELECT COUNT(*) FROM messages WHERE chat_id=?', (body.chat_id,)).fetchone()[0] >= 200:
-                    raise HTTPException(409, 'This conversation is full. Start a new chat.')
-            else:
-                history = []
-                if db.execute('SELECT COUNT(*) FROM chats WHERE user_id=?', (user['id'],)).fetchone()[0] >= 100:
-                    raise HTTPException(409, 'Delete an old conversation before starting another (100 maximum).')
         try:
             answer, sources = engine.answer(user['id'], question, selected, history)
         except Exception:
             logger.exception('Answer generation failed')
-            raise HTTPException(503, 'The local AI could not answer. Check Ollama on the host and try again. Your question has not been saved.')
-        chat_id = body.chat_id or str(uuid.uuid4())
-        with connection() as db:
-            if not body.chat_id:
-                db.execute('INSERT INTO chats(id,user_id,title) VALUES(?,?,?)', (chat_id, user['id'], question[:70]))
-            db.execute("INSERT INTO messages(chat_id,role,content) VALUES(?,'user',?)", (chat_id, question))
-            db.execute("INSERT INTO messages(chat_id,role,content,sources) VALUES(?,'assistant',?,?)", (chat_id, answer, json.dumps(sources)))
-        return {'chat_id': chat_id, 'answer': answer, 'sources': sources}
+            raise HTTPException(503, 'The local AI could not answer. Check Ollama on the host and try again. Your question has not been saved.') from None
+    chat_id = saved_chats.save_turn(user['id'], body.chat_id, question, answer, sources)
+    if not chat_id:
+        raise HTTPException(404, 'This conversation was deleted while the answer was being written.')
+    return {'chat_id': chat_id, 'answer': answer, 'sources': sources}
+
+@app.post('/api/ask/stream')
+def ask_stream(body: Question, user=Depends(current_user)):
+    question, selected, history = prepare_question(body, user)
+
+    def work():
+        for event in engine.stream(user['id'], question, selected, history):
+            if event['type'] != 'done':
+                yield event
+                continue
+            chat_id = saved_chats.save_turn(user['id'], body.chat_id, question, event['answer'], event['sources'], event['claims'], event['trace'])
+            yield ({**event, 'chat_id': chat_id} if chat_id else
+                   {'type': 'error', 'detail': 'This conversation was deleted while the answer was being written.'})
+
+    return event_stream(in_line(rag.model_line, config.QUEUE_SECONDS, work,
+                                'The local AI could not answer. Check Ollama on the host and try again. Your question has not been saved.'))
+
+@app.post('/api/compare')
+def compare_documents(body: Comparison, user=Depends(current_user)):
+    limit('compare:' + user['id'], 8, 300)
+    with connection() as db:
+        selected = library.ready(db, user['id'], body.document_ids)
+    if len(selected) < 2:
+        raise HTTPException(400, 'Choose at least two different documents to compare.')
+    return event_stream(in_line(rag.model_line, config.QUEUE_SECONDS, lambda: compare(engine, user['id'], selected, body.aspects),
+                                'The comparison could not be finished. Please try again.'))
+
+@app.post('/api/study')
+def study(body: StudyRequest, user=Depends(current_user)):
+    limit('study:' + user['id'], 8, 300)
+    with connection() as db:
+        selected = library.ready(db, user['id'], body.document_ids)
+    return event_stream(in_line(rag.model_line, config.QUEUE_SECONDS, lambda: make_cards(engine, user['id'], selected, body.count),
+                                'The questions could not be written. Please try again.'))
+
+@app.get('/api/quality')
+def quality(user=Depends(current_user)):
+    """The latest saved run of `python -m evals.run all --save`."""
+    try:
+        return json.loads(QUALITY_REPORT.read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        raise HTTPException(404, 'No quality measurement has been saved yet.') from None
 
 @app.get('/')
 def index():

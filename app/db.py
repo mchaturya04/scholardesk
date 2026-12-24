@@ -16,6 +16,14 @@ def connection():
     finally:
         db.close()
 
+def _add_missing_columns(db):
+    """Databases made by the first version gain the new columns and keep their conversations."""
+    existing = {row['name'] for row in db.execute('PRAGMA table_info(messages)')}
+    if 'claims' not in existing:
+        db.execute("ALTER TABLE messages ADD COLUMN claims TEXT NOT NULL DEFAULT '[]'")
+    if 'trace' not in existing:
+        db.execute("ALTER TABLE messages ADD COLUMN trace TEXT NOT NULL DEFAULT '{}'")
+
 def initialize():
     DATA.mkdir(parents=True, exist_ok=True)
     with connection() as db:
@@ -46,4 +54,7 @@ def initialize():
         CREATE INDEX IF NOT EXISTS messages_chat ON messages(chat_id,id);
         CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         ''')
+        _add_missing_columns(db)
+        # An earlier version asked for these to be uploaded again. Their passages are still stored, and are rebuilt when used.
+        db.execute("UPDATE documents SET status='ready',error=NULL WHERE status='failed' AND error='Search was upgraded. Delete and upload again.'")
         db.execute("UPDATE documents SET status='failed',error='Indexing was interrupted. Delete and upload again.' WHERE status='indexing'")

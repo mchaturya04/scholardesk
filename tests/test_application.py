@@ -7,6 +7,7 @@ from docx import Document
 from pypdf import PdfWriter
 from fastapi.testclient import TestClient
 from app import main, db, config, rag
+from app.grounding import tidy_answer
 
 HEADERS = {'X-ScholarDesk': '1'}
 
@@ -215,9 +216,10 @@ def test_a_class_on_one_network_can_register(environment):
 
 @pytest.mark.parametrize('answer,expected', [
     ('Open [1].', 'Open [1].'), ('Open [1, 2].', 'Open [1][2].'), ('Open [1 and 2].', 'Open [1][2].'),
-    ('Open [1, 9].', 'Open [1].'), ('Open [9].', 'Open .'), ('Open [see 1].', 'Open [see 1].')])
+    ('Open [1 & 2].', 'Open [1][2].'),
+    ('Open [1, 9].', 'Open [1].'), ('Open [9].', 'Open.'), ('Open [see 1].', 'Open [see 1].')])
 def test_grouped_citations(answer, expected):
-    assert rag.clean_citations(answer, {1, 2}) == expected
+    assert tidy_answer(answer, {1, 2}) == expected
 
 def test_nomic_task_prefixes():
     sent = []
@@ -225,24 +227,20 @@ def test_nomic_task_prefixes():
         def embed(self, model, texts, **kwargs):
             sent.extend(texts)
             return {'embeddings': [[0.0] for _ in texts]}
-    embeddings = rag.NomicEmbeddings(model='nomic-embed-text')
-    embeddings._client = Client()
+    ollama = rag.OllamaEmbeddings(model='nomic-embed-text')
+    ollama._client = Client()
+    embeddings = rag.TaskEmbeddings(ollama, 'nomic-embed-text')
     embeddings.embed_documents(['a', 'b'])
     embeddings.embed_query('c')
     assert sent == ['search_document: a', 'search_document: b', 'search_query: c']
 
-def test_documents_from_older_index_need_reupload(environment):
+def test_documents_set_aside_for_upload_again_come_back(environment):
+    """An earlier version asked for these to be uploaded again. Their passages are still stored, and are rebuilt when used."""
     client, _ = environment
     register(client)
     upload(client)
-    def restart():
-        with TestClient(main.app):
-            return client.get('/api/documents').json()[0]
-    assert restart()['status'] == 'ready'
     with db.connection() as connection:
-        connection.execute("DELETE FROM settings WHERE key='embedding_format'")
-    old = restart()
-    assert old['status'] == 'failed' and 'upload again' in old['error']
-    assert client.delete('/api/documents/' + old['id']).status_code == 200
-    assert upload(client).status_code == 201
-    assert restart()['status'] == 'ready'
+        connection.execute("UPDATE documents SET status='failed',error='Search was upgraded. Delete and upload again.'")
+    with TestClient(main.app):
+        document = client.get('/api/documents').json()[0]
+    assert document['status'] == 'ready' and not document['error']

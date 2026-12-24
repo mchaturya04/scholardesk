@@ -4,6 +4,15 @@
 
 These five problems were found in a code review done with Claude Code, which also drafted the fixes and this document. The rate-limit and citation problems were reproduced by running that code on its own. The others were found by reading the code and, for the embedding prefixes, the model's documentation.
 
+## What changed later
+
+These fixes are still in the app, some in another form:
+
+- **Fixes 1 and 4** work as described. The waiting line is now in `app/jobs.py`, keeps the order of arrival, and shows each person their place. A question can wait up to two minutes. The limit of 16 waiting requests is unchanged.
+- **Fix 2** is now in `app/embeddings.py`. Documents no longer need to be uploaded again: the app rebuilds their vectors the first time they are used, and documents that were marked failed for this reason come back by themselves.
+- **Fix 3** is now `tidy_answer` in `app/grounding.py`. The app also checks whether a passage supports each sentence.
+- **Fix 5** is no longer needed. The app can now summarize several files.
+
 ## 1. Visitors over ngrok shared one rate limit
 
 - **Problem:** the app recognised only Cloudflare's visitor-address header. Over ngrok every visitor looked like `127.0.0.1`, so the limit of 5 registrations per hour applied to everyone together. In a simulation of 8 visitors, the 6th was refused.

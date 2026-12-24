@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-23",
+  "set": "test",
+  "chat_model": "llama3.2:3b",
+  "embedding_model": "nomic-embed-text",
+  "computer": "Windows laptop with an RTX 3050 Ti (4 GB)",
+  "systems": {
+    "original": {
+      "search": {
+        "questions": 34,
+        "evidence_found": 0.875,
+        "complete": 0.882,
+        "passages": 5.0,
+        "by_kind": {
+          "broad": 0.5,
+          "exact": 1.0,
+          "fact": 1.0,
+          "follow-up": 1.0,
+          "paraphrase": 1.0,
+          "several": 0.667
+        }
+      },
+      "answers": {
+        "questions": 40,
+        "correct": 0.875,
+        "answered_correctly": 0.853,
+        "declined_correctly": 1.0,
+        "with_citation": 0.676,
+        "by_kind": {
+          "broad": 0.5,
+          "exact": 1.0,
+          "fact": 0.875,
+          "follow-up": 1.0,
+          "missing": 1.0,
+          "paraphrase": 1.0,
+          "several": 0.667
+        },
+        "first_word_seconds": 1.01,
+        "total_seconds": 1.01,
+        "runs": [
+          35,
+          35,
+          36
+        ]
+      }
+    },
+    "current": {
+      "search": {
+        "questions": 34,
+        "evidence_found": 0.979,
+        "complete": 0.971,
+        "passages": 5.5,
+        "by_kind": {
+          "broad": 1.0,
+          "exact": 1.0,
+          "fact": 1.0,
+          "follow-up": 1.0,
+          "paraphrase": 1.0,
+          "several": 0.833
+        }
+      },
+      "answers": {
+        "questions": 40,
+        "correct": 0.925,
+        "answered_correctly": 0.912,
+        "declined_correctly": 1.0,
+        "with_citation": 1.0,
+        "by_kind": {
+          "broad": 0.75,
+          "exact": 1.0,
+          "fact": 0.875,
+          "follow-up": 1.0,
+          "missing": 1.0,
+          "paraphrase": 1.0,
+          "several": 0.833
+        },
+        "first_word_seconds": 0.46,
+        "total_seconds": 1.03,
+        "runs": [
+          37,
+          38,
+          37
+        ]
+      }
+    }
+  },
+  "library": {
+    "documents": 14,
+    "passages": 88
+  },
+  "errors": {
+    "statements": 42,
+    "errors": 21,
+    "caught": 0.905,
+    "false_alarms": 0.143,
+    "error_counts": {
+      "invented": 2,
+      "name": 2,
+      "number": 3,
+      "opposite": 5,
+      "swapped": 9
+    },
+    "by_error": {
+      "invented": 1.0,
+      "name": 1.0,
+      "number": 1.0,
+      "opposite": 0.8,
+      "swapped": 0.889
+    }
+  }
+}
