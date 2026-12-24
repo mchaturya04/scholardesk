@@ -4,6 +4,10 @@
 
 Most document chatbots ask you to trust them. ScholarDesk checks every sentence it writes against your files and shows you the line that proves it, or tells you there is none.
 
+## Slides and script
+
+The [slides](presentation/ScholarDesk-slides.pptx) and the [roles and script](presentation/ScholarDesk-roles-and-script.docx) are for a ten-minute talk by three people. The script has the full transcript, a checklist, and a backup plan. Its demo steps differ from the six-minute demonstration below, so follow only one of them on the day.
+
 ## Before you present
 
 1. Start Ollama, then start sharing. Open the link on another device.
@@ -31,12 +35,11 @@ The late-fee step was rehearsed with only the five sample files in the library, 
 
 ## Who can present what
 
-The project has four natural parts, one for each team member:
+The talk has three parts, one for each team member:
 
-1. **Reading and storing files:** extraction, chunks, embeddings, ChromaDB, SQLite.
-2. **Search:** meaning search, keyword search, merging the ranks, broad and follow-up questions.
-3. **Answers and checking:** the prompt, streaming, the sentence check, and the sums done in code.
-4. **App and measurement:** accounts, privacy, the waiting line, the interface, and the test questions.
+1. **The app:** the problem, the features, the interface, accounts, SQLite, privacy, the waiting line, and the limits.
+2. **Search and answers:** extraction, chunks, embeddings, ChromaDB, the two searches, merging the ranks, broad and follow-up questions, the prompt, and streaming.
+3. **Checking and results:** the sentence check, the sums done in code, and the test questions.
 
 Everyone should be able to answer the first five questions below.
 

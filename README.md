@@ -70,7 +70,7 @@ static/              Browser interface (no build step, no outside scripts)
 samples/             Invented TXT, DOCX, and PDF files for the demo
 tests/               Automated tests
 evals/               Test questions and the quality measurement
-docs/                Report, evaluation, diagrams, and demo guide
+docs/                Report, evaluation, diagrams, demo guide, slides, and script
 Setup.ps1            Isolated dependency installation and model downloads
 Start-Local.ps1      Preview on the host computer
 Start-Online.ps1     Start the server and public tunnel
