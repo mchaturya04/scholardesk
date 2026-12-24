@@ -28,13 +28,27 @@ def in_line(line: ModelLine, seconds: float, work: Callable[[], Iterator[dict]],
         line.release()
 
 
-def event_stream(events: Iterator[dict]) -> StreamingResponse:
-    async def body() -> AsyncIterator[str]:
-        try:
-            while (event := await run_in_threadpool(next, events, None)) is not None:
-                yield json.dumps(event, ensure_ascii=False) + '\n'
-        finally:
-            # Runs when the reader presses Stop or closes the tab too, which stops the model and frees the line.
-            events.close()
+class _EventStream(StreamingResponse):
+    """Close the events however the response ends.
 
-    return StreamingResponse(body(), media_type='application/x-ndjson', headers={'X-Accel-Buffering': 'no'})
+    When a reader presses Stop or closes the tab, Starlette abandons the iterator without closing it.
+    The model, or that reader's place in line, would then stay taken and block everyone else.
+    """
+
+    def __init__(self, events: Iterator[dict]):
+        self._events = events
+        super().__init__(self._lines(), media_type='application/x-ndjson', headers={'X-Accel-Buffering': 'no'})
+
+    async def _lines(self) -> AsyncIterator[str]:
+        while (event := await run_in_threadpool(next, self._events, None)) is not None:
+            yield json.dumps(event, ensure_ascii=False) + '\n'
+
+    async def __call__(self, scope, receive, send) -> None:
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self._events.close()
+
+
+def event_stream(events: Iterator[dict]) -> StreamingResponse:
+    return _EventStream(events)

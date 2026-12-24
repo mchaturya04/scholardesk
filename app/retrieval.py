@@ -22,9 +22,17 @@ does doing each for from had has have having he her here his how i if in into is
 of on or other our out over own same she should so some such than that the their them then there these they this those
 through to too under until up very was we were what when where which while who whom why will with would you your
 happen happens happened someone anyone somebody something anything thing things tell please'''.split())
-_BROAD = re.compile(r'''\b(summar\w+|overview|big\ picture|key\ (?:ideas?|points?|takeaways?)|main\ (?:ideas?|points?|topics?|themes?)
-    |compar\w+|contrast|differences?|differ|similarit\w+|in\ common|(?:each|every|both|all|these|those|my)\ (?:of\ )?(?:the\ |my\ |these\ )?
-    (?:\w+\ )?(?:documents?|files?|docs?|pdfs?|papers?|texts?))\b''', re.IGNORECASE | re.VERBOSE)
+_FILES = r'(?:documents?|files?|docs?|pdfs?|papers?|texts?)'
+_BROAD = re.compile(rf'''\b(summar\w+|overview|big\ picture|key\ (?:ideas?|points?|takeaways?)|main\ (?:ideas?|points?|topics?|themes?)
+    |in\ common|(?:each|every|both|all)\ (?:of\ )?(?:the\ |my\ |these\ )?(?:\w+\ )?{_FILES}
+    |(?:key|main|most\ important)\ (?:rules?|requirements?|facts?|findings?)\b.*\b{_FILES})\b''', re.IGNORECASE | re.VERBOSE)
+_CONTRASTS = re.compile(r'\b(?:compar\w+|contrast|differences?|differ|similarit\w+)\b', re.IGNORECASE)
+_ANY_FILE = re.compile(rf'\b{_FILES}\b', re.IGNORECASE)
+# "In my documents" says where to look. It does not ask about the documents themselves.
+_WHERE = re.compile(rf'\b(?:in|from|within|according\ to)\ (?:any\ of\ )?(?:my|the|these|those|our)\ (?:\w+\ )?{_FILES}\b', re.IGNORECASE | re.VERBOSE)
+# What is left after these words is the subject of a question. A question with no subject is about the files as a whole.
+_NO_SUBJECT = frozenset('''document file doc pdf paper text bill plan note report policy contract agreement
+two three four between compare comparison contrast difference differ similarity say describe content contain'''.split())
 _COMPARATIVE = re.compile(r'\b(?:which|more|less|higher|lower|larger|smaller|bigger|longer|shorter|earlier|later|cheaper|greater|than)\b', re.IGNORECASE)
 _REFERS_BACK = re.compile(r"\b(it|its|that|this|those|these|they|them|their|he|she|his|her|one|ones|same|there)\b", re.IGNORECASE)
 _CONTINUES = re.compile(r"^\s*(and|but|so|also|then|what about|how about|why|ok|okay)\b", re.IGNORECASE)
@@ -169,12 +177,25 @@ def _is_follow_up(question: str) -> bool:
     return bool(_REFERS_BACK.search(question)) and len(terms) <= FOLLOW_UP_MAX_TERMS or not terms
 
 
+def _is_broad(question: str, mentioned: tuple[str, ...]) -> bool:
+    """Whether the question is about the documents as a whole, so that each of them needs a place.
+
+    "Compare these files" is. "The difference between mitosis and meiosis" and "the late fee in my documents" are not.
+    """
+    if _BROAD.search(question):
+        return True
+    subject = set(tokens(question)) - _NO_SUBJECT
+    if _CONTRASTS.search(question):
+        return len(mentioned) > 1 or not subject or bool(_ANY_FILE.search(_WHERE.sub('', question)))
+    return not subject and bool(_ANY_FILE.search(question))
+
+
 def plan_question(question: str, history: list[dict], documents: dict[str, str]) -> QuestionPlan:
     """Decide what to search for before searching. Uses rules, not a model call, so it costs no time."""
     previous = [m['content'] for m in history if m['role'] == 'user'][-1:]
-    broad = bool(_BROAD.search(question))
-    used_history = bool(previous) and not broad and _is_follow_up(question)
     mentioned = _mentioned_documents(question, documents)
+    broad = _is_broad(question, mentioned)
+    used_history = bool(previous) and not broad and _is_follow_up(question)
     search_text = '\n'.join([*previous, question]) if used_history else question
     return QuestionPlan(question=question, search_text=search_text[-MAX_SEARCH_CHARS:], broad=broad,
                         mentioned=mentioned, used_history=used_history,

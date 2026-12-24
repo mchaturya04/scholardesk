@@ -2,6 +2,8 @@
 import io
 import json
 import sqlite3
+import time
+import anyio
 import pytest
 from fastapi.testclient import TestClient
 from reportlab.pdfgen.canvas import Canvas
@@ -192,3 +194,52 @@ def test_sample_documents_are_added_once_and_replaced_if_deleted(client):
     assert client.post('/api/samples').json() == {'added': 0}
     client.delete('/api/documents/' + documents[0]['id'])
     assert client.post('/api/samples').json() == {'added': 1}
+
+
+def ask_and_leave(client, leave_at):
+    """Ask through the whole app, disconnect like a closed tab at this event, and return (model taken, people in line)."""
+    body = json.dumps({'question': 'When does it close?'}).encode()
+    headers = {**HEADERS, 'host': 'testserver', 'content-type': 'application/json',
+               'cookie': 'scholardesk_session=' + client.cookies['scholardesk_session']}
+    scope = {'type': 'http', 'asgi': {'version': '3.0', 'spec_version': '2.3'}, 'http_version': '1.1', 'method': 'POST', 'scheme': 'http',
+             'path': '/api/ask/stream', 'raw_path': b'/api/ask/stream', 'query_string': b'', 'root_path': '', 'client': ('testclient', 1),
+             'server': ('testserver', 80), 'headers': [(k.lower().encode(), v.encode()) for k, v in headers.items()]}
+
+    async def run():
+        left, asked = anyio.Event(), False
+
+        async def receive():
+            nonlocal asked
+            if not asked:
+                asked = True
+                return {'type': 'http.request', 'body': body, 'more_body': False}
+            await left.wait()
+            return {'type': 'http.disconnect'}
+
+        async def send(message):
+            if f'"type": "{leave_at}"'.encode() in message.get('body', b''):
+                left.set()
+
+        with anyio.fail_after(10):
+            await main.app(scope, receive, send)
+        # Read this before the event loop shuts down, because its own cleanup would hide a leak.
+        return rag.model_lock.locked(), len(rag.model_line._tickets)
+
+    return anyio.run(run)
+
+
+def test_leaving_while_the_answer_is_written_frees_the_model(client, monkeypatch):
+    def slow_answer(*_):
+        for _ in range(60):
+            time.sleep(0.05)
+            yield {'type': 'token', 'text': 'word '}
+
+    upload(client)
+    monkeypatch.setattr(main.engine, 'stream', slow_answer)
+    assert ask_and_leave(client, 'token') == (False, 0)
+
+
+def test_leaving_the_line_gives_up_the_place(client):
+    upload(client)
+    with rag.model_lock:
+        assert ask_and_leave(client, 'queued') == (True, 0)
